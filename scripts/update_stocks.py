@@ -16,6 +16,7 @@
     "n": الاسم العربي
     "y": (اختياري) رموز Yahoo البديلة بالترتيب، لو الرمز العادي SYM.CA مش شغال
     "q": (اختياري) اسم إنجليزي للبحث في Yahoo لو كل الرموز فشلت
+    "sec": القطاع (بيظهر في ماسح الأسهم وخريطة القطاعات)
 
 فحص الجودة: بعد التحميل كل سهم بيتفحص (بيانات قديمة، قفزات غير منطقية، أيام من غير تداول،
 شموع متلخبطة) والتحذيرات بتتكتب في الملف وبتظهر في التطبيق وفي ملخص الـAction.
@@ -41,6 +42,7 @@ CAIRO = ZoneInfo("Africa/Cairo")
 MIN_BARS = 60          # التطبيق محتاج ٦٠ جلسة على الأقل لحساب متوسط ٥٠ والدعم والمقاومة
 MIN_SUCCESS = 0.5      # لو أقل من نص الأسهم نجح تحميلها، منكتبش الملف (نحافظ على القديم)
 JUMP_PCT = 20.0        # تغير يومي أكبر من كده في الإغلاق = قفزة تستاهل مراجعة
+INDEX_TICKERS = ["^CASE30", "^EGX30", "EGX30.CA"]  # مؤشر EGX30 على Yahoo — بنجرّب بالترتيب
 STALE_DAYS = 5         # آخر شمعة أقدم من آخر جلسة في السوق بالأيام دي = بيانات قديمة
 
 
@@ -110,6 +112,18 @@ def fetch_one(item: dict, bars: int, retries: int = 2):
     raise RuntimeError(" | ".join(errors))
 
 
+def fetch_index(bars: int):
+    """مؤشر EGX30 — اختياري، لو فشل التطبيق بيشتغل عادي من غيره."""
+    for t in INDEX_TICKERS:
+        try:
+            data, _ = download(t, bars)
+            print(f"✓ EGX30 عن طريق {t}: آخر إغلاق {data[-1][4]} ({data[-1][0]})")
+            return {"s": "EGX30", "n": "مؤشر EGX30", "y": t, "bars": data}
+        except Exception as e:  # noqa: BLE001
+            print(f"✗ EGX30 ({t}): {e}", file=sys.stderr)
+    return None
+
+
 def quality(bars: list, market_last: str) -> list[str]:
     """تحذيرات جودة البيانات لسهم واحد (بالعامية، بتظهر في التطبيق)."""
     w = []
@@ -153,7 +167,7 @@ def main() -> int:
         try:
             ticker, bars, fixed = fetch_one(item, args.bars)
             fixed_total += fixed
-            stocks.append({"s": s, "n": n, "y": ticker, "bars": bars})
+            stocks.append({"s": s, "n": n, "sec": item.get("sec", ""), "y": ticker, "bars": bars})
             alt = f" عن طريق {ticker}" if ticker != f"{s}.CA" else ""
             print(f"✓ {s}: {len(bars)} جلسة، آخر إغلاق {bars[-1][4]} ({bars[-1][0]}){alt}")
         except Exception as e:  # noqa: BLE001
@@ -161,6 +175,7 @@ def main() -> int:
             print(f"✗ {s}: {e}", file=sys.stderr)
             if s in old:
                 old[s]["stale"] = True
+                old[s]["sec"] = item.get("sec", old[s].get("sec", ""))
                 stocks.append(old[s])
                 print(f"  ↳ احتفظنا ببيانات {s} القديمة الحقيقية", file=sys.stderr)
             else:
@@ -189,6 +204,13 @@ def main() -> int:
         else:
             x.pop("warn", None)
 
+    index = fetch_index(args.bars)
+    if index is None and OUT_FILE.exists():
+        try:
+            index = json.loads(OUT_FILE.read_text(encoding="utf-8")).get("index")
+        except Exception:  # noqa: BLE001
+            index = None
+
     payload = {
         "updated": datetime.now(CAIRO).isoformat(timespec="seconds"),
         "asOf": as_of,
@@ -198,6 +220,8 @@ def main() -> int:
         "dropped": dropped,
         "stocks": stocks,
     }
+    if index:
+        payload["index"] = index
     OUT_FILE.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     # ملخص الجودة
@@ -206,6 +230,7 @@ def main() -> int:
              f"- فشل: {', '.join(failed) or 'مفيش'}",
              f"- اتشال من الملف: {', '.join(dropped) or 'مفيش'}",
              f"- شموع اتصلحت (أعلى/أقل مش شاملين الفتح أو الإغلاق): {fixed_total}",
+             f"- مؤشر EGX30: {('اتحمّل عن طريق ' + index['y']) if index else 'مش متاح'}",
              f"- أسهم عليها تحذيرات: {len(warned)}"]
     for s, w in warned.items():
         lines += [f"  - **{s}**: " + " · ".join(w)]
