@@ -41,6 +41,7 @@ OUT_FILE = ROOT / "stocks.json"
 CAIRO = ZoneInfo("Africa/Cairo")
 MIN_BARS = 60          # التطبيق محتاج ٦٠ جلسة على الأقل لحساب متوسط ٥٠ والدعم والمقاومة
 MIN_SUCCESS = 0.5      # لو أقل من نص الأسهم نجح تحميلها، منكتبش الملف (نحافظ على القديم)
+ADJUST_PCT = 25.0      # البورصة المصرية بتوقف السهم قبل الحركة دي في جلسة عادية — فالقفزة الأكبر غالبًا أسهم مجانية/تجزئة
 JUMP_PCT = 20.0        # تغير يومي أكبر من كده في الإغلاق = قفزة تستاهل مراجعة
 INDEX_TICKERS = ["^CASE30", "^EGX30", "EGX30.CA"]  # مؤشر EGX30 على Yahoo — بنجرّب بالترتيب
 STALE_DAYS = 5         # آخر شمعة أقدم من آخر جلسة في السوق بالأيام دي = بيانات قديمة
@@ -51,9 +52,9 @@ def rnd(x: float) -> float:
     return round(float(x), 3)
 
 
-def download(ticker: str, bars: int):
+def download(ticker: str, bars: int, period: str = "2y"):
     """يرجّع (الشموع، عدد الشموع اللي اتصلحت) أو يرفع خطأ."""
-    df = yf.Ticker(ticker).history(period="2y", interval="1d", auto_adjust=False, actions=False)
+    df = yf.Ticker(ticker).history(period=period, interval="1d", auto_adjust=False, actions=False)
     if df is None or df.empty:
         raise ValueError("مفيش بيانات راجعة")
     df = df.dropna(subset=["Open", "High", "Low", "Close"])
@@ -114,14 +115,30 @@ def fetch_one(item: dict, bars: int, retries: int = 2):
 
 def fetch_index(bars: int):
     """مؤشر EGX30 — اختياري، لو فشل التطبيق بيشتغل عادي من غيره."""
-    for t in INDEX_TICKERS:
+    for t, per in [(t, per) for t in INDEX_TICKERS for per in ("2y", "1y", "max")]:
         try:
-            data, _ = download(t, bars)
+            data, _ = download(t, bars, per)
             print(f"✓ EGX30 عن طريق {t}: آخر إغلاق {data[-1][4]} ({data[-1][0]})")
             return {"s": "EGX30", "n": "مؤشر EGX30", "y": t, "bars": data}
         except Exception as e:  # noqa: BLE001
-            print(f"✗ EGX30 ({t}): {e}", file=sys.stderr)
+            print(f"✗ EGX30 ({t}, {per}): {e}", file=sys.stderr)
     return None
+
+
+def adjust_actions(bars: list) -> list[str]:
+    """تعديل الأسعار القديمة لو فيه قفزة أكبر من ADJUST_PCT في يوم واحد (غالبًا أسهم مجانية أو تجزئة
+    Yahoo ماعدّلهاش). من غير التعديل ده المتوسطات والمقاومات والأهداف بتطلع غلط."""
+    notes = []
+    for i in range(len(bars) - 1, 0, -1):
+        prev, cur = bars[i - 1][4], bars[i][4]
+        ch = (cur / prev - 1) * 100
+        if abs(ch) > ADJUST_PCT:
+            k = cur / prev
+            for j in range(i):
+                b = bars[j]
+                bars[j] = [b[0], rnd(b[1] * k), rnd(b[2] * k), rnd(b[3] * k), rnd(b[4] * k), int(b[5] / k) if k else b[5]]
+            notes.append(f"قفزة {ch:+.1f}% يوم {bars[i][0]} — الأسعار اللي قبلها اتعدّلت (غالبًا أسهم مجانية أو تجزئة). راجع السعر على مباشر")
+    return notes
 
 
 def quality(bars: list, market_last: str) -> list[str]:
@@ -194,7 +211,7 @@ def main() -> int:
 
     warned = {}
     for x in stocks:
-        w = quality(x["bars"], as_of)
+        w = adjust_actions(x["bars"]) + quality(x["bars"], as_of)
         if x.get("stale"):
             w.insert(0, "التحميل فشل النهارده — دي آخر بيانات سليمة اتحفظت")
         x.pop("stale", None)

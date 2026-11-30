@@ -138,6 +138,12 @@ nav.bn button.on{color:var(--gold);background:#1d2742}
 .kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}.kv div{background:var(--bg2);border-radius:10px;padding:6px;text-align:center}.kv b{display:block;direction:ltr;font-size:15px}
 @media(max-width:600px){.kv{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .warnz{border:1px solid #7f1d1d;background:#2a1212;border-radius:12px;padding:8px 12px;font-size:13px;margin:8px 0;color:#fecaca}
+.scan td,.scan th{padding:6px 5px;font-size:13px;vertical-align:middle}.scan .chip{min-height:28px;padding:2px 9px}
+.sth{border:0;background:none;color:var(--mut);font-weight:600;font-size:12.5px;padding:2px;white-space:nowrap;min-height:30px}
+.hmg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.hm{border:1px solid var(--line);border-radius:12px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink)}
+.hm b{font-size:13.5px}.hm span{font-size:17px;font-weight:800}.hm small{font-size:11px;color:#dfe6f2;opacity:.85}.hm.on{outline:2px solid var(--gold)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:8px}
 .cmp td,.cmp th{text-align:center}.cmp td:first-child,.cmp th:first-child{text-align:right;color:var(--mut);font-weight:600}
 @media(max-width:700px){.qgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:420px){.logo .lt{display:none}.pill{padding:4px 8px;font-size:12px}}
@@ -208,7 +214,7 @@ nav.bn button.on{color:var(--gold);background:#1d2742}
 
   <!-- OPPS -->
   <section class="page" id="p-opps">
-    <h2>الفرص</h2>
+    <div class="row" style="align-items:center"><h2 style="flex:1">الفرص</h2><button class="btn s" data-go="scan" style="flex:none">🔎 ماسح الأسهم</button></div>
     <div class="tabs" id="otabs"></div>
     <div class="fchips" id="ofil"></div>
     <div class="row"><label class="mut" style="flex:0 0 auto" for="osort">ترتيب حسب</label><select class="in" id="osort" style="flex:1 1 180px"><option value="rr">العائد للمخاطرة</option><option value="near">الأقرب لمنطقة الدخول</option><option value="vol">السيولة مقارنة بالمعتاد</option><option value="chg">تغير آخر جلسة</option></select></div>
@@ -265,7 +271,7 @@ nav.bn button.on{color:var(--gold);background:#1d2742}
       <textarea class="in" id="bk" rows="4" style="direction:ltr;font-size:12px;margin-top:8px"></textarea>
       <div class="row" style="margin-top:8px"><button class="btn" id="bexp">اعرض النسخة</button><button class="btn" id="bcopy">انسخ</button><button class="btn g" id="bimp">استرجع من النص</button></div></details></div>
     <div class="card"><h3>تثبيت التطبيق</h3><p class="mut" id="insthelp">تقدر تثبّت بوصلة المتداول كتطبيق على الموبايل أو الكمبيوتر ويفتح من غير شريط المتصفح. على آيفون: زرار المشاركة ← «إضافة إلى الشاشة الرئيسية».</p><button class="btn g w" id="install2" hidden>ثبّت التطبيق ⤓</button></div>
-    <div class="card"><h3>عن التطبيق</h3><p class="mut" style="margin:0">بوصلة المتداول — نسخة 2.2. أداة تعليمية لقراءة شارتات البورصة المصرية بشكل مبسط. كل الأرقام والخطط حسابات آلية للتعلم، مش توصية، والقرار ومسؤوليته عليك.</p><p class="mut" id="about-data" style="margin:6px 0 0"></p></div>
+    <div class="card"><h3>عن التطبيق</h3><p class="mut" style="margin:0">بوصلة المتداول — نسخة 2.3. أداة تعليمية لقراءة شارتات البورصة المصرية بشكل مبسط. كل الأرقام والخطط حسابات آلية للتعلم، مش توصية، والقرار ومسؤوليته عليك.</p><p class="mut" id="about-data" style="margin:6px 0 0"></p></div>
   </section>
 
   <!-- COMPARE -->
@@ -282,11 +288,40 @@ nav.bn button.on{color:var(--gold);background:#1d2742}
     <div id="jlist"></div>
   </section>
 
+  <!-- SCANNER -->
+  <section class="page" id="p-scan">
+    <h2>ماسح الأسهم</h2>
+    <div id="sidx"></div>
+    <div class="chips" id="spre" style="flex-wrap:wrap"></div>
+    <p class="mut" id="sdesc" style="margin:6px 0"></p>
+    <details id="sfil"><summary>فلاتر مخصصة <span class="mut" id="fcount"></span></summary>
+      <div class="fgrid">
+        <div><label class="lbl" for="fSec">القطاع</label><select class="in" id="fSec"></select></div>
+        <div><label class="lbl" for="fType">النوع</label><select class="in" id="fType"><option value="">الكل</option><option>مضاربة</option><option>متاجرة</option><option>استثمار</option></select></div>
+        <div><label class="lbl" for="fRsiMin">RSI من</label><input class="in" id="fRsiMin" type="number" placeholder="0"></div>
+        <div><label class="lbl" for="fRsiMax">RSI لحد</label><input class="in" id="fRsiMax" type="number" placeholder="100"></div>
+        <div><label class="lbl" for="fCh20Min">تغير 20 جلسة ≥ %</label><input class="in" id="fCh20Min" type="number" placeholder="مثلاً 5"></div>
+        <div><label class="lbl" for="fCh250Min">تغير سنة ≥ %</label><input class="in" id="fCh250Min" type="number" placeholder="مثلاً 0"></div>
+        <div><label class="lbl" for="fHiMax">بعيد عن قمة السنة ≤ %</label><input class="in" id="fHiMax" type="number" placeholder="مثلاً 10"></div>
+        <div><label class="lbl" for="fVrMin">السيولة ≥ ×</label><input class="in" id="fVrMin" type="number" step="0.1" placeholder="مثلاً 1.5"></div>
+        <div><label class="lbl" for="fScMin">التقييم ≥</label><input class="in" id="fScMin" type="number" placeholder="مثلاً 60"></div>
+        <label class="ck" style="align-self:end;border:0"><input type="checkbox" id="fA200"><span><b>فوق متوسط 200</b></span></label>
+      </div>
+      <button class="btn s" id="fclr" style="margin-top:8px">مسح الفلاتر</button></details>
+    <div class="row" style="margin:10px 0 6px;align-items:center"><div class="tabs" id="stabs" style="flex:1 1 300px"></div><span class="mut" id="scount" style="flex:0 0 auto"></span></div>
+    <div class="card scroll" style="padding:4px 6px" id="stable"></div>
+    <div class="row" style="align-items:center;margin-top:16px"><h3 style="margin:0;flex:1">خريطة القطاعات</h3><div class="tabs" id="shmt" style="flex:0 1 320px"></div></div>
+    <p class="mut" style="margin:4px 0 8px">متوسط تغير أسهم كل قطاع. دوس على قطاع عشان تفلتر الجدول بيه.</p>
+    <div class="hmg" id="shm"></div>
+    <p class="mut" style="margin-top:12px">كل الأرقام محسوبة من أسعار الإغلاق اليومية. تعليمي، مش توصية.</p>
+  </section>
+
   <!-- AI ASSISTANT -->
   <section class="page" id="p-ai">
     <h2>✦ المساعد الذكي</h2>
     <p class="mut" style="margin-top:0">اسأل عن أي سهم أو عن الفرص أو محفظتك أو أي مصطلح. بيرد على طول بالتحليل الآلي، ولو فعّلت Gemini (فيه مجاني) أو Claude بيرد بالذكاء الاصطناعي على نفس البيانات. تعليمي، مش توصية.</p>
     <div class="zone" id="aimode"></div>
+    <div class="row" style="margin-top:10px;align-items:center"><span class="mut" style="flex:0 0 auto">مستوى الشرح</span><div class="tabs" id="ailvl" style="flex:0 1 260px"><button data-l="beg">مبتدئ</button><button data-l="mid">عادي</button><button data-l="pro">خبير</button></div></div>
     <div class="chips" id="aisug" style="margin-top:10px"></div>
     <div class="chat" id="chat" aria-live="polite"></div>
     <div class="row" style="flex-wrap:nowrap;position:sticky;bottom:86px;background:var(--bg);padding:6px 0"><textarea class="in" id="aiq" rows="1" style="min-height:46px;resize:none" placeholder="مثلاً: حلل COMI، أو إيه أفضل فرص النهارده؟"></textarea><button class="btn g" id="aisend" style="flex:0 0 70px">ابعت</button></div>
@@ -344,7 +379,7 @@ const STOCKS=[
  ['ORAS','أوراسكوم كونستراكشون',395.00,0.2],['EKHO','القابضة المصرية الكويتية',1.32,-0.8],['AMOC','الإسكندرية للزيوت المعدنية',8.21,1.9],['JUFO','جهينة',23.40,0.5],
  ['CIEB','كريدي أجريكول مصر',24.10,-0.4],['PHDC','بالم هيلز',7.62,3.1],['ESRS','حديد عز',98.75,1.0],['ARCC','العربية للأسمنت',16.08,-1.7]];
 
-let DB={},HIST={},A={},DEEP={},LIST=[],META={src:'none'};
+let DB={},HIST={},A={},DEEP={},LIST=[],META={src:'none'},IDX=null;
 
 /* ===== تخزين ===== */
 const DEF={watch:['COMI','ALCN'],pos:[],alerts:[],closed:[],paper:{cash:100000,hold:{},log:[]},skip:false,cur:'COMI',note:true,read:[],cap:100000,risk:1,focus:false,coolAck:'',cmp:[],of:{type:'الكل',up:false,rr:false,near:false,vol:false,sort:'rr'}};
@@ -370,18 +405,24 @@ function synth(s,last){const r=rng(s),N=130,vol=0.008+r()*0.018,drift=(r()-0.45)
  const k=last/p;return raw.map(b=>({d:'',o:b.o*k,h:b.h*k,l:b.l*k,c:b.c*k,v:b.v}))}
 
 /* ===== تحميل البيانات: stocks.json أولاً، وبعدين الاحتياطي ===== */
-async function loadData(){DB={};HIST={};A={};
+async function loadData(){DB={};HIST={};A={};IDX=null;ROWS=null;
  try{
   const r=await fetch('stocks.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);
   const j=await r.json();let asOf='';
   (Array.isArray(j.stocks)?j.stocks:[]).forEach(x=>{const s=String(x.s||'').toUpperCase();if(!/^[A-Z0-9]{2,8}$/.test(s)||!Array.isArray(x.bars))return;
    const bars=x.bars.map(b=>({d:String(b[0]||''),o:+b[1],h:+b[2],l:+b[3],c:+b[4],v:+b[5]||0})).filter(b=>b.c>0&&b.h>=b.l&&b.o>0);
    if(bars.length<60)return;const L=bars.length-1;
-   DB[s]={s,n:String(x.n||s),p:bars[L].c,c:pc(bars[L].c,bars[L-1].c),d:bars[L].d,warn:Array.isArray(x.warn)?x.warn.map(String).slice(0,6):[]};HIST[s]=bars;if(bars[L].d>asOf)asOf=bars[L].d});
+   DB[s]={s,n:String(x.n||s),p:bars[L].c,c:pc(bars[L].c,bars[L-1].c),d:bars[L].d,warn:Array.isArray(x.warn)?x.warn.map(String).slice(0,6):[],sec:String(x.sec||'')};HIST[s]=bars;if(bars[L].d>asOf)asOf=bars[L].d});
   if(Object.keys(DB).length<3)throw new Error('الملف مفيهوش أسهم كفاية');
+  try{const ix=j.index;if(ix&&Array.isArray(ix.bars)&&ix.bars.length>25){const B=ix.bars.map(b=>({d:String(b[0]),c:+b[4]})).filter(b=>b.c>0),L=B.length-1,W=B.slice(-30),mx=Math.max(...W.map(x=>x.c)),mn=Math.min(...W.map(x=>x.c));
+   IDX={c:B[L].c,d:B[L].d,ch1:pc(B[L].c,B[L-1].c),ch20:pc(B[L].c,B[Math.max(0,L-20)].c),spark:`<svg class="spark" style="height:40px;margin:0" viewBox="0 0 100 40" preserveAspectRatio="none"><polyline points="${W.map((x,i)=>`${(i/(W.length-1)*100).toFixed(1)},${(3+(mx-x.c)/((mx-mn)||1)*34).toFixed(1)}`).join(' ')}" fill="none" stroke="${B[L].c>=W[0].c?'#22c55e':'#ef4444'}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}}}catch(e){IDX=null}
+  if(!IDX){const S2=Object.keys(HIST);if(S2.length>=10){const dates=[...new Set(S2.flatMap(s=>HIST[s].slice(-80).map(b=>b.d)))].sort().slice(-60),mp={};S2.forEach(s=>{mp[s]={};HIST[s].forEach(b=>mp[s][b.d]=b.c)});
+   let v=100;const B=[{d:dates[0],c:v}];for(let i=1;i<dates.length;i++){const r=S2.map(s=>mp[s][dates[i]]&&mp[s][dates[i-1]]?mp[s][dates[i]]/mp[s][dates[i-1]]-1:null).filter(x=>x!=null);v*=1+(r.length?avg(r):0);B.push({d:dates[i],c:v})}
+   const L=B.length-1,W=B.slice(-30),mx=Math.max(...W.map(x=>x.c)),mn=Math.min(...W.map(x=>x.c));
+   IDX={c:B[L].c,d:B[L].d,ch1:pc(B[L].c,B[L-1].c),ch20:pc(B[L].c,B[Math.max(0,L-20)].c),syn:true,spark:`<svg class="spark" style="height:40px;margin:0" viewBox="0 0 100 40" preserveAspectRatio="none"><polyline points="${W.map((x,i)=>`${(i/(W.length-1)*100).toFixed(1)},${(3+(mx-x.c)/((mx-mn)||1)*34).toFixed(1)}`).join(' ')}" fill="none" stroke="${B[L].c>=W[0].c?'#22c55e':'#ef4444'}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}}}
   META={src:j.sample?'sample':'file',updated:j.updated?new Date(j.updated):null,asOf:String(j.asOf||asOf),source:String(j.source||'stocks.json'),loaded:new Date(),failed:Array.isArray(j.failed)?j.failed.map(String):[],dropped:Array.isArray(j.dropped)?j.dropped.map(String):[]};
  }catch(e){
-  STOCKS.forEach(([s,n,p,c])=>{DB[s]={s,n,p,c,d:'',warn:[]};HIST[s]=synth(s,p)});
+  STOCKS.forEach(([s,n,p,c])=>{DB[s]={s,n,p,c,d:'',warn:[],sec:''};HIST[s]=synth(s,p)});
   META={src:'demo',updated:null,asOf:'',source:'بيانات مدمجة احتياطية',loaded:new Date(),err:String(e.message||e)};
  }
  LIST=Object.keys(DB);DEEP={};
@@ -526,12 +567,12 @@ function market(){const n=new Date(new Date().toLocaleString('en-US',{timeZone:'
 /* ===== التنقل ===== */
 const IC={chart:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',opps:'<path d="M13 2L3 14h8l-1 8 10-12h-8z"/>',port:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/>',alerts:'<path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9"/>',tools:'<path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',learn:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',pilot:'<path d="M2 16l20-6-20-6 4 6z"/>',watch:'<circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/>',market:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>',compare:'<path d="M6 3v18M18 3v18M6 8h5M13 16h5M3 21h6M15 21h6"/>',journal:'<path d="M5 3h12a2 2 0 012 2v16l-4-2-4 2-4-2-4 2V5a2 2 0 012-2z"/><path d="M8 8h8M8 12h6"/>',focus:'<circle cx="12" cy="12" r="3"/><path d="M3 8V5a2 2 0 012-2h3M16 3h3a2 2 0 012 2v3M21 16v3a2 2 0 01-2 2h-3M8 21H5a2 2 0 01-2-2v-3"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
-const TILES=[['chart','الشارت الحي','شموع وخطة'],['watch','تحت المراقبة','مفضلتك'],['market','السوق','كل الأسهم'],['port','محفظتي','أرباحك وخسايرك'],['opps','الفرص','فلاتر وترتيب'],['alerts','الشروط','تنبيهات السعر'],['learn','المعلم','دروس مبسطة'],['pilot','الطيار','تداول ورقي'],['tools','أدوات','حاسبات ونسخ'],['compare','قارن الأسهم','٢ أو ٣ جنب بعض'],['journal','سجل صفقاتي','المكسب والخسارة'],['focus','وضع التركيز','وقت الجلسة']];
-const TGO={watch:'port',market:'opps'};
+const TILES=[['chart','الشارت الحي','شموع وخطة'],['watch','تحت المراقبة','مفضلتك'],['market','ماسح الأسهم','فلاتر وقطاعات'],['port','محفظتي','أرباحك وخسايرك'],['opps','الفرص','فلاتر وترتيب'],['alerts','الشروط','تنبيهات السعر'],['learn','المعلم','دروس مبسطة'],['pilot','الطيار','تداول ورقي'],['tools','أدوات','حاسبات ونسخ'],['compare','قارن الأسهم','٢ أو ٣ جنب بعض'],['journal','سجل صفقاتي','المكسب والخسارة'],['focus','وضع التركيز','وقت الجلسة']];
+const TGO={watch:'port',market:'scan'};
 $('tiles').innerHTML=TILES.map(([k,t,d])=>k==='focus'?`<button class="tile" id="tfocus">${svg(k)}${t}<small>${d}</small></button>`:`<button class="tile" data-go="${TGO[k]||k}">${svg(k)}${t}<small>${d}</small></button>`).join('');
 const NAV=[['chart','الشارت'],['opps','الفرص'],['port','محفظتي'],['alerts','الشروط'],['tools','أدوات']];
 $('bn').innerHTML=NAV.map(([k,t])=>`<button data-go="${k}">${svg(k)}${t}</button>`).join('');
-const PAGES=['home','chart','opps','port','alerts','tools','learn','pilot','compare','journal','ai'];
+const PAGES=['home','chart','opps','port','alerts','tools','learn','pilot','compare','journal','ai','scan'];
 
 /* ===== وضع التركيز ===== */
 function focusSet(){const f=new Set([...S.watch,...S.pos.map(p=>p.s)]);S.alerts.forEach(x=>{if(DB[x.s]&&Math.abs(pc(x.p,an(x.s).c))<=3)f.add(x.s)});return[...f].filter(s=>DB[s])}
@@ -633,9 +674,11 @@ function analystRender(s){const d=deep(s),a=an(s),col=d.score>=58?'var(--up)':d.
  ${lvls.length?`<div class="k" style="margin-top:8px">أقرب مستويات من قمم وقيعان آخر ٦ شهور</div>${lvls.map(([n,v,cl])=>`<div class="lv"><span class="n">${n}</span><span class="v ${cl}">${f2(v)}</span><span class="p">${(v>=a.c?'+':'')+f2(pc(v,a.c))}%</span></div>`).join('')}`:''}
  <div class="zone" style="margin-top:8px"><b>السيناريوهات</b><div class="mi"><i class="upc">↑</i><span>${d.scen.bull}</span></div><div class="mi"><i>→</i><span>${d.scen.base}</span></div><div class="mi"><i class="dnc">↓</i><span>${d.scen.bear}</span></div></div>
  <div id="aiout" style="margin-top:10px">${AIC[s]?aiBox(AIC[s]):''}</div>
+ <div class="k" style="margin-top:10px">اسأل المساعد</div><div class="chips" style="flex-wrap:wrap">${[`ليه تقييم ${s} ${d.score}؟`,`إيه أهم مستوى أراقبه في ${s}؟`,`${s} أحسن ولا أسوأ من قطاعه ومن السوق؟`,`اشرحلي شارت ${s} كأني مبتدئ`,`لو معايا ${s}، أحط الوقف فين؟`].map(q=>`<button class="chip" data-aq="${esc(q)}">${esc(q)}</button>`).join('')}</div>
  <div class="row" style="margin-top:10px"><button class="btn g" id="aian">${on?'✦ حلّله بالذكاء الاصطناعي':'✦ فعّل التحليل بالذكاء الاصطناعي'}</button><button class="btn" id="aiask">اسأل المساعد عنه</button></div>
  <p class="mut" style="margin:6px 0 0">التقييم ده حسابات فنية آلية على أسعار الإغلاق، تعليمي ومش توصية.</p>`;
  $('aian').onclick=()=>on?aiAnalyze(s):(go('ai'),$('aiset').open=true,$('aikey').focus());
+ $('analyst').querySelectorAll('[data-aq]').forEach(b=>b.onclick=()=>{go('ai');ask(b.dataset.aq)});
  $('aiask').onclick=()=>{go('ai');$('aiq').value=`حلل ${s} وقولي أهم حاجة أراقبها`;$('aiq').focus()}}
 
 /* ===== الذكاء الاصطناعي (Gemini أو Claude) — مفتاح المستخدم على جهازه ===== */
@@ -646,7 +689,7 @@ const PROV={gemini:{n:'Gemini',def:'gemini-flash-latest',models:[['gemini-flash-
   help:'هات المفتاح من <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>. الاستخدام مدفوع من رصيدك هناك، فحط حد صرف شهري من إعدادات الحساب.'}};
 function aiRaw(){let o={};try{o=JSON.parse(localStorage.getItem('bosla_ai')||'{}')||{}}catch(e){}
  if(o.key&&!o.claude){o={prov:'claude',claude:{key:o.key,model:o.model||PROV.claude.def}}}
- o.prov=PROV[o.prov]?o.prov:'gemini';['gemini','claude'].forEach(k=>{o[k]=Object.assign({key:'',model:PROV[k].def},o[k]||{})});return o}
+ o.prov=PROV[o.prov]?o.prov:'gemini';o.lvl=['beg','mid','pro'].includes(o.lvl)?o.lvl:'mid';['gemini','claude'].forEach(k=>{o[k]=Object.assign({key:'',model:PROV[k].def},o[k]||{})});return o}
 function aiCfg(){const o=aiRaw(),c=o[o.prov];return{prov:o.prov,key:c.key,model:c.model,name:PROV[o.prov].n}}
 function aiSave(o){try{localStorage.setItem('bosla_ai',JSON.stringify(o))}catch(e){}}
 function md(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^#{1,4}\s*(.+)$/gm,'<b class="gold">$1</b>').replace(/^\s*[-•*]\s+(.+)$/gm,'<div class="li">• $1</div>').replace(/\n/g,'<br>').replace(/<\/div><br>/g,'</div>').replace(/(<br>){3,}/g,'<br><br>')}
@@ -673,8 +716,10 @@ const SYS=`انت «مساعد بوصلة»، مساعد تعليمي جوه ت�
 - متقولش «اشتري» أو «بيع» كأمر. اشرح الصورة والسيناريوهات والمستويات اللي تتراقب، وفكّر المستخدم بالوقف وحجم المخاطرة.
 - لو في تحذير جودة بيانات على سهم، قوله في الأول.
 - ختام أي تحليل لسهم بسطر: «تعليمي، مش توصية.»`;
+const LVL={beg:'\n- المستخدم مبتدئ: جمل قصيرة وبسيطة، وأي مصطلح (RSI، MACD، دعم…) اشرحه في نص سطر أول ما يظهر، وركّز على «يعني إيه بالنسبة لي».',pro:'\n- المستخدم متداول خبير: ادخل في التفاصيل الفنية والأرقام مباشرة، ومتشرحش الأساسيات.'};
+const sysP=()=>SYS+(LVL[aiRaw().lvl]||'');
 function snap(s){const a=an(s),d=deep(s),st=story(s),rd=radar(s),cm=calm(s),b=hist(s).slice(-30);
- return{رمز:s,اسم:DB[s].n,تاريخ_آخر_جلسة:DB[s].d||'تجريبي',آخر_إغلاق:r2(a.c),تغير_آخر_جلسة:r2(DB[s].c)+'%',تغير_20_جلسة:r2(d.ch20)+'%',تغير_60_جلسة:r2(d.ch60)+'%',
+ return{رمز:s,اسم:DB[s].n,القطاع:DB[s].sec||'غير مصنف',أداء_القطاع_20_جلسة:(()=>{const v=LIST.filter(x=>DB[x].sec&&DB[x].sec===DB[s].sec);return v.length>1?r2(avg(v.map(x=>deep(x).ch20)))+'% ('+v.length+' أسهم)':null})(),أداء_السوق_20_جلسة:IDX?r2(IDX.ch20)+'%'+(IDX.syn?' (متوسط أسهم التطبيق)':' (EGX30)'):null,تاريخ_آخر_جلسة:DB[s].d||'تجريبي',آخر_إغلاق:r2(a.c),تغير_آخر_جلسة:r2(DB[s].c)+'%',تغير_20_جلسة:r2(d.ch20)+'%',تغير_60_جلسة:r2(d.ch60)+'%',
   تحذيرات_بيانات:DB[s].warn,الإشارة:a.sig[0],النوع:a.type,
   الخطة:{دخول:r2(a.e),منطقة_الدخول:[r2(a.ez[0]),r2(a.ez[1])],وقف:r2(a.stop),هدف1:r2(a.t1),هدف2:r2(a.t2),هدف_محسوب:a.proj,عائد_للمخاطرة:r2(a.rr),قريب_من_الدخول:a.near},
   مؤشرات:{SMA20:r2(a.s20),SMA50:r2(a.s50),ATR:r2(a.atr),ATR_نسبة:r2(a.atrp)+'%',RSI14:r2(d.rsi),MACD_هيستوجرام:r2(d.mh),تقاطع_MACD:d.cross?(d.cross>0?'لفوق':'لتحت')+' من '+d.crossAgo+' جلسة':'مفيش',بولنجر:{علوي:r2(d.bu),أوسط:r2(d.bm),سفلي:r2(d.bl),PercentB:r2(d.pB),منضغط:d.squeeze},
@@ -683,7 +728,7 @@ function snap(s){const a=an(s),d=deep(s),st=story(s),rd=radar(s),cm=calm(s),b=hi
   قصة_السهم:st.t,رادار:rd[1],هدوء:cm.lab+' ('+cm.sc+'/100)',تقييم_فني:d.score+'/100 '+d.verdict[0],
   آخر_30_جلسة_تاريخ_فتح_أعلى_أقل_إغلاق_حجم:b.map(x=>[x.d,r2(x.o),r2(x.h),r2(x.l),r2(x.c),x.v])}}
 async function aiAnalyze(s){const box=$('aiout'),btn=$('aian');btn.disabled=true;btn.textContent=`✦ ${aiCfg().name} بيحلل…`;box.innerHTML='<p class="mut">بيقرا الشارت والمؤشرات…</p>';
- try{const t=await llm(SYS,[{role:'user',content:`<data>${JSON.stringify(snap(s))}</data>\n\nاعمل تحليل فني شامل للسهم ده في حدود ٢٥٠ كلمة: الخلاصة في سطرين، الاتجاه والزخم، السيولة، أهم المستويات، شكل آخر الشموع، سيناريو صاعد وسيناريو هابط بالمستويات، وأهم ٣ حاجات يراقبها المتداول الأيام الجاية.`}]);
+ try{const t=await llm(sysP(),[{role:'user',content:`<data>${JSON.stringify(snap(s))}</data>\n\nاعمل تحليل فني شامل للسهم ده في حدود ٢٥٠ كلمة: الخلاصة في سطرين، الاتجاه والزخم، السيولة، أهم المستويات، شكل آخر الشموع، سيناريو صاعد وسيناريو هابط بالمستويات، وأهم ٣ حاجات يراقبها المتداول الأيام الجاية.`}]);
   AIC[s]=t;if(S.cur===s&&$('aiout'))$('aiout').innerHTML=aiBox(t)}
  catch(e){box.innerHTML=`<div class="warnz">${esc(e.message)}</div>`}
  finally{if($('aian')){$('aian').disabled=false;$('aian').textContent='✦ حلّله تاني بالذكاء الاصطناعي'}}}
@@ -699,7 +744,7 @@ function breadth(){const all=LIST.map(an),up=all.filter(a=>a.up).length,abv=all.
  return{n:all.length,up,abv,ch,gain:srt.slice(0,3),lose:srt.slice(-3).reverse()}}
 function portSnap(){return S.pos.filter(p=>DB[p.s]).map(p=>{const a=an(p.s),{st,tg}=posLv(p);return{رمز:p.s,كمية:p.q,متوسط:p.a,آخر_سعر:r2(a.c),ربح_خسارة:Math.round((a.c-p.a)*p.q),نسبة:r2(pc(a.c,p.a))+'%',وقف:r2(st),هدف:r2(tg),كسر_الوقف:a.c<=st,وصل_الهدف:a.c>=tg,إشارة:a.sig[0]}})}
 function localAnswer(q){const ss=symsIn(q),t=q.replace(/[؟?!.]/g,'');
- if(ss.length){return ss.map(s=>{const a=an(s),d=deep(s);return`**${s} — ${DB[s].n}**: ${d.verdict[0]} (${d.score}/100)\n${DB[s].warn.length?'⚠ '+DB[s].warn.join(' · ')+'\n':''}آخر إغلاق ${f2(a.c)} (${DB[s].c>=0?'+':''}${f2(DB[s].c)}%) · ${a.sig[0]} · ${a.type}\n${d.pts.slice(0,3).map(x=>'- ▲ '+x).join('\n')}\n${d.neg.slice(0,3).map(x=>'- ▼ '+x).join('\n')}\n**الخطة:** دخول ${f2(a.e)} · وقف ${f2(a.stop)} · هدف ${f2(a.t1)} (عائد/مخاطرة ${f2(a.rr)} : 1)\n**لو طلع:** ${d.scen.bull}\n**لو نزل:** ${d.scen.bear}`}).join('\n\n')+'\n\nتعليمي، مش توصية.'}
+ if(ss.length){return ss.map(s=>{const a=an(s),d=deep(s),peers=LIST.filter(x=>x!==s&&DB[x].sec&&DB[x].sec===DB[s].sec),pv=peers.length?avg(peers.map(x=>deep(x).ch20)):null;return`**${s} — ${DB[s].n}**: ${d.verdict[0]} (${d.score}/100)\n${DB[s].sec?`القطاع: ${DB[s].sec} · السهم ${d.ch20>=0?'+':''}${f2(d.ch20)}% في 20 جلسة${pv!=null?` مقابل ${pv>=0?'+':''}${f2(pv)}% لباقي القطاع`:''}${IDX?` و${IDX.ch20>=0?'+':''}${f2(IDX.ch20)}% ${IDX.syn?'لمتوسط السوق':'لـ EGX30'}`:''}\n`:''}${DB[s].warn.length?'⚠ '+DB[s].warn.join(' · ')+'\n':''}آخر إغلاق ${f2(a.c)} (${DB[s].c>=0?'+':''}${f2(DB[s].c)}%) · ${a.sig[0]} · ${a.type}\n${d.pts.slice(0,3).map(x=>'- ▲ '+x).join('\n')}\n${d.neg.slice(0,3).map(x=>'- ▼ '+x).join('\n')}\n**الخطة:** دخول ${f2(a.e)} · وقف ${f2(a.stop)} · هدف ${f2(a.t1)} (عائد/مخاطرة ${f2(a.rr)} : 1)\n**لو طلع:** ${d.scen.bull}\n**لو نزل:** ${d.scen.bear}`}).join('\n\n')+'\n\nتعليمي، مش توصية.'}
  if(/فرص|فرصة|أفضل|افضل|احسن|أحسن|اشتري|أدخل|ادخل/.test(t)){const o=topOpps();if(!o.length)return'مفيش أسهم دلوقتي بتحقق الشرطين (اتجاه صاعد + عائد للمخاطرة ≥ 1.3). ساعات أحسن قرار إنك تستنى.';
   return`**أقرب ${o.length} فرص حسب الخطة الآلية:**\n${o.map((a,i)=>`- ${i+1}. **${a.s}** ${DB[a.s].n}: ${a.near?'في منطقة الدخول':'فوق الدخول '+f2(a.dist)+'%'} · دخول ${f2(a.e)} وقف ${f2(a.stop)} هدف ${f2(a.t1)} · ${f2(a.rr)} : 1 · تقييم ${deep(a.s).score}`).join('\n')}\n\nاكتب اسم أي سهم منهم وأنا أفصّلهولك. تعليمي، مش توصية.`}
  if(/محفظ|صفقاتي|مراكزي/.test(t)){const P=portSnap();if(!P.length)return'محفظتك فاضية. ضيف صفقة من «محفظتي» وأنا أراجعها معاك.';
@@ -715,7 +760,7 @@ function localAnswer(q){const ss=symsIn(q),t=q.replace(/[؟?!.]/g,'');
  if(/مضارب|استثمار|متاجر/.test(t))return'**التصنيف في التطبيق حسب حركة السهم اليومية (ATR):**\n- **مضاربة**: حركة يومية أكبر من 3.2% من السعر — صفقات من يوم لأسبوع، وقف أوسع وكمية أصغر.\n- **متاجرة**: من 2% لـ 3.2% — من أسبوع لشهر.\n- **استثمار**: أقل من 2% — سهم أهدى، من شهر لكام شهر.';
  return'أقدر أساعدك في:\n- تحليل أي سهم (اكتب الرمز زي COMI أو الاسم)\n- أفضل الفرص دلوقتي\n- مراجعة محفظتك\n- حالة السوق\n- شرح أي مصطلح (RSI، وقف الخسارة، الاختراق…)'+(aiCfg().key?'':'\n\nولو عايز ردود أذكى وأسئلة مفتوحة، فعّل Gemini المجاني من الإعدادات تحت.')}
 function aiCtx(q){const ss=symsIn(q);if(!ss.length&&/السهم ده|السهم دا|عليه|فيه رأيك/.test(q)&&DB[S.cur])ss.push(S.cur);const B=breadth();
- return{تاريخ_آخر_جلسة:META.asOf||'بيانات تجريبية',مصدر:META.source,السوق:{عدد_الأسهم:B.n,في_اتجاه_صاعد:B.up,فوق_متوسط_50:B.abv,متوسط_تغير_آخر_جلسة:r2(B.ch)+'%'},
+ return{تاريخ_آخر_جلسة:META.asOf||'بيانات تجريبية',مصدر:META.source,السوق:{EGX30:IDX?{نوع:IDX.syn?'متوسط أسهم التطبيق بوزن متساوي (مش EGX30 الرسمي)':'EGX30',إغلاق:r2(IDX.c),تغير_آخر_جلسة:r2(IDX.ch1)+'%',تغير_20_جلسة:r2(IDX.ch20)+'%'}:'مش متاح',عدد_الأسهم:B.n,في_اتجاه_صاعد:B.up,فوق_متوسط_50:B.abv,متوسط_تغير_آخر_جلسة:r2(B.ch)+'%'},
   السهم_المفتوح_في_الشارت:S.cur,أفضل_الفرص_الآلية:topOpps(6).map(a=>({رمز:a.s,اسم:DB[a.s].n,دخول:r2(a.e),وقف:r2(a.stop),هدف:r2(a.t1),عائد_للمخاطرة:r2(a.rr),قريب:a.near,تقييم:deep(a.s).score})),
   محفظة_المستخدم:portSnap(),إعدادات_المخاطرة:{رأس_المال:S.cap,مخاطرة_الصفقة:S.risk+'%'},أسهم_في_السؤال:ss.map(snap),
   كل_الرموز:LIST.map(s=>s+' '+DB[s].n).join('، ')}}
@@ -729,7 +774,7 @@ async function ask(q){q=(q||'').trim();if(!q||busy)return;busy=true;$('aisend').
  if(cfg.key){const ty=document.createElement('div');ty.className='typing';ty.textContent=`✦ ${cfg.name} بيكتب…`;$('chat').appendChild(ty);ty.scrollIntoView({block:'nearest'});
   try{const hist=CH.slice(-11,-1).map(m=>({role:m.r==='u'?'user':'assistant',content:m.t}));while(hist.length&&hist[0].role!=='user')hist.shift();
    const msgs=[...hist,{role:'user',content:`<data>${JSON.stringify(aiCtx(q))}</data>\n\n${q}`}];
-   const t=await llm(SYS,msgs);CH.push({r:'a',t:t||'مفيش رد.',src:'ai',by:cfg.name})}
+   const t=await llm(sysP(),msgs);CH.push({r:'a',t:t||'مفيش رد.',src:'ai',by:cfg.name})}
   catch(e){CH.push({r:'a',t:`⚠ ${e.message}\n\n${localAnswer(q)}`,src:'err'})}}
  else CH.push({r:'a',t:localAnswer(q),src:'local'});
  chSave();busy=false;$('aisend').disabled=false;chatRender()}
@@ -773,7 +818,7 @@ function aiMode(){const c=aiCfg(),mn=(PROV[c.prov].models.find(x=>x[0]===c.model
 function aiSetUI(){const o=aiRaw(),pv=$('aiprov').value||o.prov,P=PROV[pv],c=o[pv];$('aiprov').value=pv;$('aihelp').innerHTML=P.help;$('aikey').placeholder=P.ph;
  $('aikey').value=c.key?'••••••••'+c.key.slice(-4):'';const ms=P.models.some(x=>x[0]===c.model)?P.models:[[c.model,c.model],...P.models];
  $('aimodel').innerHTML=ms.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');$('aimodel').value=c.model}
-RENDER.ai=function(){aiMode();$('aiprov').value=aiRaw().prov;aiSetUI();
+RENDER.ai=function(){aiMode();const lv=aiRaw().lvl||'mid';$('ailvl').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.l===lv);b.onclick=()=>{const o=aiRaw();o.lvl=b.dataset.l;aiSave(o);RENDER.ai();toast(aiCfg().key?'هيتطبق على الردود الجاية':'مستوى الشرح بيتطبق لما تفعّل الذكاء الاصطناعي')}});$('aiprov').value=aiRaw().prov;aiSetUI();
  $('aisug').innerHTML=SUG.map(x=>`<button class="chip" data-q="${esc(x)}">${esc(x)}</button>`).join('');
  $('aisug').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>ask(b.dataset.q));chatRender()};
 $('aisend').onclick=()=>ask($('aiq').value);
@@ -789,6 +834,79 @@ $('aisave').onclick=async()=>{const o=aiRaw(),pv=$('aiprov').value,c=o[pv],k=$('
  $('aisave').disabled=false;aiMode();aiSetUI()};
 $('aidel').onclick=()=>{const o=aiRaw(),pv=$('aiprov').value;o[pv].key='';aiSave(o);$('aimsg').textContent='اتمسح المفتاح من الجهاز ده.';aiMode();aiSetUI()};
 $('aimodel').onchange=()=>{const o=aiRaw(),pv=$('aiprov').value;o[pv].model=$('aimodel').value;if(o[pv].key)o.prov=pv;aiSave(o);aiMode()};
+
+/* ===== ماسح الأسهم ===== */
+let ROWS=null;
+function rowOf(s){const b=hist(s),L=b.length-1,a=an(s),d=deep(s),C=b.map(x=>x.c),c=a.c;
+ const s200=b.length>=200?sma(b,200,L):null,back=n=>C[Math.max(0,L-n)];
+ const r={s,n:DB[s].n,sec:DB[s].sec||'غير مصنف',c,ch1:DB[s].c,ch5:pc(c,back(5)),ch20:pc(c,back(20)),ch60:pc(c,back(60)),ch250:pc(c,back(250)),
+  fromHi:pc(c,d.yh),fromLo:pc(c,d.yl),rsi:d.rsi,mh:d.mh,s200,above200:s200!=null&&c>s200,stack:s200!=null&&c>a.s20&&a.s20>a.s50&&a.s50>s200,
+  vr:a.vr==null?0:a.vr,atrp:a.atrp,calm:calm(s).sc,score:d.score,sq:d.squeeze,rd:radar(s),a,warn:DB[s].warn.length>0};
+ r.rs20=IDX?r.ch20-IDX.ch20:null;return r}
+const rows=()=>ROWS||(ROWS=LIST.map(rowOf));
+const PRE=[['all','الكل','كل الأسهم',r=>true],
+ ['hi52','قرب قمة السنة','آخر إغلاق على بُعد 5% أو أقل من أعلى سعر في 52 أسبوع',r=>r.fromHi>=-5],
+ ['momo','زخم قوي','صاعد، و+8% أو أكتر في 20 جلسة، وRSI فوق 55',r=>r.a.up&&r.ch20>=8&&r.rsi>=55],
+ ['brk','اختراق بسيولة','قفل فوق أعلى سعر في 20 جلسة بسيولة 1.5× أو أكتر',r=>r.rd[0]==='t-go'&&/اختراق/.test(r.rd[1])],
+ ['dip','ارتداد في سهم صاعد','فوق متوسط 50 بس RSI نزل تحت 45 — تصحيح جوه اتجاه صاعد',r=>r.a.abv&&r.rsi<45],
+ ['os','تشبع بيعي','RSI أقل من 30',r=>r.rsi<30],
+ ['sq','انضغاط','البولنجر أضيق من 80% من آخر 6 شهور — حركة كبيرة محتملة',r=>r.sq],
+ ['stack','فوق كل المتوسطات','السعر فوق 20 فوق 50 فوق 200',r=>r.stack],
+ ['vol','سيولة غير عادية','حجم آخر جلسة ضعف المتوسط أو أكتر',r=>r.vr>=2],
+ ['rs','أقوى من السوق','أداء 20 جلسة أعلى من EGX30 (أو متوسط السوق لو المؤشر مش متاح)',r=>r.rs20!=null&&r.rs20>0],
+ ['top','أعلى تقييم','تقييم المحلل الذكي 65 أو أكتر',r=>r.score>=65]];
+const FDEF={sec:'',type:'',rsiMin:'',rsiMax:'',ch20Min:'',ch250Min:'',hiMax:'',vrMin:'',scMin:'',a200:false};
+const COLS={ov:[['s','السهم'],['sec','القطاع'],['c','السعر'],['ch1','اليوم'],['sig','الإشارة'],['score','التقييم']],
+ perf:[['s','السهم'],['ch1','يوم'],['ch5','5 جلسات'],['ch20','20 جلسة'],['ch60','60 جلسة'],['ch250','سنة'],['fromHi','من القمة']],
+ tech:[['s','السهم'],['rsi','RSI'],['mh','MACD'],['above200','فوق 200'],['vr','السيولة'],['calm','التوتر'],['atrp','ATR %']],
+ plan:[['s','السهم'],['e','دخول'],['stop','وقف'],['t1','هدف'],['rr','عائد/مخاطرة'],['dist','من الدخول']]};
+const TABN={ov:'نظرة عامة',perf:'الأداء',tech:'الفني',plan:'الخطة'};
+function scState(){S.sc=Object.assign({p:'all',tab:'ov',sort:'score',dir:-1,hm:'ch1'},S.sc||{});S.sc.f=Object.assign({},FDEF,S.sc.f||{});return S.sc}
+function cell(r,k){const pct=v=>`<span class="num ${v>=0?'upc':'dnc'}">${v>=0?'+':''}${f2(v)}%</span>`;
+ switch(k){case's':return`<button class="chip" data-open="${esc(r.s)}">${esc(r.s)}</button>${r.warn?' <span class="dnc" title="تحذير جودة بيانات">⚠</span>':''}<div class="mut" style="font-size:11px;white-space:nowrap">${esc(r.n)}</div>`;
+  case'sec':return esc(r.sec);case'c':return`<span class="num">${f2(r.c)}</span>`;
+  case'ch1':case'ch5':case'ch20':case'ch60':case'ch250':case'fromHi':return pct(r[k]);
+  case'sig':return`<span class="tag ${r.a.sig[1]}">${r.a.sig[0]}</span>`;
+  case'score':return`<b class="num ${r.score>=58?'upc':r.score<45?'dnc':''}">${r.score}</b>`;
+  case'rsi':return`<span class="num ${r.rsi>=70?'dnc':r.rsi<30?'upc':''}">${f2(r.rsi)}</span>`;
+  case'mh':return r.mh>=0?'<span class="upc">إيجابي</span>':'<span class="dnc">سلبي</span>';
+  case'above200':return r.s200==null?'<span class="mut">—</span>':r.above200?'<span class="upc">✓</span>':'<span class="dnc">✗</span>';
+  case'vr':return`<span class="num ${r.vr>=1.5?'upc':r.vr<=0.6?'dnc':''}">×${r.vr.toFixed(1)}</span>`;
+  case'calm':return r.calm<35?'هادي':r.calm<65?'طبيعي':'<span class="dnc">متوتر</span>';
+  case'atrp':return`<span class="num">${f2(r.atrp)}%</span>`;
+  case'e':case'stop':case't1':return`<span class="num ${k==='stop'?'dnc':k==='t1'?'upc':''}">${f2(r.a[k])}</span>`;
+  case'rr':return`<span class="num ${r.a.rr>=1.5?'upc':''}">${f2(r.a.rr)}</span>`;
+  case'dist':return r.a.near?'<span class="upc">في المنطقة</span>':pct(r.a.dist)}return''}
+function sval(r,k){return k==='s'?r.s:k==='sec'?r.sec:k==='sig'?(r.a.sig[1]==='t-go'?3:r.a.sig[1]==='t-w'?2:1):k==='above200'?(r.above200?1:0):['e','stop','t1','rr'].includes(k)?r.a[k]:k==='dist'?Math.abs(r.a.dist):r[k]}
+function idxHTML(){if(!IDX)return'';return`<div class="card row" style="flex-wrap:nowrap;align-items:center;padding:10px 14px"><div style="flex:1"><div class="k">${IDX.syn?'متوسط السوق — كل أسهم التطبيق بوزن متساوي (EGX30 مش متاح من المصدر)':'مؤشر EGX30'} — ${esc(IDX.d)}</div><b class="num" style="font-size:20px">${IDX.syn?f2(IDX.c):f0(IDX.c)}</b> ${sgn(IDX.ch1)}</div><div style="flex:0 0 120px">${IDX.spark}</div><div class="mut" style="flex:none;text-align:center">20 جلسة<br>${sgn(IDX.ch20)}</div></div>`}
+RENDER.scan=function(){const st=scState(),F=st.f,R=rows();
+ $('sidx').innerHTML=idxHTML();
+ $('spre').innerHTML=PRE.map(([k,t,h,fn])=>{const n=R.filter(fn).length;return`<button class="chip ${st.p===k?'on':''}" data-p="${k}" title="${h}" ${k==='rs'&&!IDX?'hidden':''}>${t} <span class="num" style="opacity:.7">${n}</span></button>`}).join('');
+ $('spre').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{st.p=b.dataset.p;save();RENDER.scan()});
+ const P=PRE.find(x=>x[0]===st.p)||PRE[0];$('sdesc').textContent=P[2];
+ const secs=[...new Set(R.map(r=>r.sec))].sort();
+ if(!$('fSec').options.length||$('fSec').dataset.n!=secs.length){$('fSec').innerHTML='<option value="">كل القطاعات</option>'+secs.map(x=>`<option>${esc(x)}</option>`).join('');$('fSec').dataset.n=secs.length}
+ ['sec','type','rsiMin','rsiMax','ch20Min','ch250Min','hiMax','vrMin','scMin'].forEach(k=>{const el=$('f'+k[0].toUpperCase()+k.slice(1));if(el&&document.activeElement!==el)el.value=F[k]});$('fA200').checked=!!F.a200;
+ const num=v=>v===''||v==null?null:+v;
+ const list=R.filter(P[3]).filter(r=>(!F.sec||r.sec===F.sec)&&(!F.type||r.a.type===F.type)&&(num(F.rsiMin)==null||r.rsi>=+F.rsiMin)&&(num(F.rsiMax)==null||r.rsi<=+F.rsiMax)&&(num(F.ch20Min)==null||r.ch20>=+F.ch20Min)&&(num(F.ch250Min)==null||r.ch250>=+F.ch250Min)&&(num(F.hiMax)==null||r.fromHi>=-Math.abs(+F.hiMax))&&(num(F.vrMin)==null||r.vr>=+F.vrMin)&&(num(F.scMin)==null||r.score>=+F.scMin)&&(!F.a200||r.above200));
+ const nf=Object.keys(FDEF).filter(k=>F[k]!==''&&F[k]!==false).length;$('fcount').textContent=nf?`(${nf} مفعّل)`:'';
+ const cols=COLS[st.tab]||COLS.ov;if(!cols.some(c=>c[0]===st.sort)&&st.sort!=='score'){st.sort='s';st.dir=1}
+ list.sort((x,y)=>{const a=sval(x,st.sort),b=sval(y,st.sort);return(typeof a==='string'?a.localeCompare(b,'ar'):(a-b))*st.dir});
+ $('stabs').innerHTML=Object.keys(COLS).map(k=>`<button class="${st.tab===k?'on':''}" data-t="${k}">${TABN[k]}</button>`).join('');
+ $('stabs').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{st.tab=b.dataset.t;save();RENDER.scan()});
+ $('scount').textContent=`${list.length} من ${R.length} سهم`;
+ $('stable').innerHTML=list.length?`<table class="cmp scan"><thead><tr>${cols.map(([k,t])=>`<th><button class="sth" data-k="${k}">${t}${st.sort===k?(st.dir>0?' ▲':' ▼'):''}</button></th>`).join('')}</tr></thead><tbody>${list.map(r=>`<tr>${cols.map(([k])=>`<td>${cell(r,k)}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'<p class="mut" style="text-align:center;padding:20px">مفيش أسهم مطابقة. جرّب ماسح تاني أو خفّف الفلاتر.</p>';
+ $('stable').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(st.sort===k)st.dir*=-1;else{st.sort=k;st.dir=k==='s'||k==='sec'||k==='dist'?1:-1}save();RENDER.scan()});
+ // خريطة القطاعات
+ const by={};R.forEach(r=>{(by[r.sec]=by[r.sec]||[]).push(r)});const hk=st.hm,hv=Object.entries(by).map(([k,v])=>({k,n:v.length,v:avg(v.map(r=>r[hk])),up:v.filter(r=>r.a.up).length})).sort((x,y)=>y.v-x.v);
+ const mx=Math.max(...hv.map(x=>Math.abs(x.v)),0.5);
+ $('shm').innerHTML=hv.map(x=>{const al=Math.min(1,Math.abs(x.v)/mx)*0.55+0.08,bg=x.v>=0?`rgba(34,197,94,${al})`:`rgba(239,68,68,${al})`;return`<button class="hm ${F.sec===x.k?'on':''}" data-sec="${esc(x.k)}" style="background:${bg}"><b>${esc(x.k)}</b><span class="num">${x.v>=0?'+':''}${f2(x.v)}%</span><small>${x.n} سهم · ${x.up} صاعد</small></button>`}).join('');
+ $('shm').querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>{F.sec=F.sec===b.dataset.sec?'':b.dataset.sec;save();RENDER.scan();$('stable').scrollIntoView({behavior:'smooth',block:'start'})});
+ $('shmt').innerHTML=[['ch1','آخر جلسة'],['ch5','أسبوع'],['ch20','شهر'],['ch250','سنة']].map(([k,t])=>`<button class="${hk===k?'on':''}" data-h="${k}">${t}</button>`).join('');
+ $('shmt').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{st.hm=b.dataset.h;save();RENDER.scan()})};
+[['fSec','sec'],['fType','type'],['fRsiMin','rsiMin'],['fRsiMax','rsiMax'],['fCh20Min','ch20Min'],['fCh250Min','ch250Min'],['fHiMax','hiMax'],['fVrMin','vrMin'],['fScMin','scMin']].forEach(([id,k])=>$(id).addEventListener('input',()=>{scState().f[k]=$(id).value;save();RENDER.scan()}));
+$('fA200').onchange=()=>{scState().f.a200=$('fA200').checked;save();RENDER.scan()};
+$('fclr').onclick=()=>{scState().f=Object.assign({},FDEF);save();RENDER.scan()};
 
 /* ===== صفحة الشارت ===== */
 let tvLoaded=null;
