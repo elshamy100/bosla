@@ -219,6 +219,7 @@ nav.bn button.on{color:var(--gold);background:#1d2742}
   <!-- PORTFOLIO -->
   <section class="page" id="p-port">
     <h2>محفظتي</h2>
+    <div class="card" style="border-color:#4a3d1c"><h3>📷 ضيف أسهمك من سكرين شوت</h3><p class="mut" style="margin-top:0">صوّر صفحة المحفظة من تطبيق شركة السمسرة وارفعها. الذكاء الاصطناعي بيطلّع الأسهم والكميات ومتوسط الشراء، وانت بتراجعها قبل ما تتضاف. محتاج تفعيل Gemini (مجاني) أو Claude مرة واحدة من صفحة المساعد.</p><button class="btn g w" id="pshot">📷 ارفع سكرين شوت المحفظة</button></div>
     <div class="card"><h3>ضيف صفقة</h3>
       <div class="row"><input class="in" id="psym" placeholder="الرمز" list="syms" autocomplete="off"><input class="in" id="pqty" type="number" placeholder="عدد الأسهم"><input class="in" id="pavg" type="number" placeholder="متوسط سعر الشراء"></div>
       <textarea class="in" id="pnote" style="margin-top:8px" placeholder="ملاحظات / سبب الدخول (مثلاً: ارتداد من دعم ٣١ مع سيولة عالية)"></textarea>
@@ -777,7 +778,8 @@ RENDER.ai=function(){aiMode();$('aiprov').value=aiRaw().prov;aiSetUI();
  $('aisug').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>ask(b.dataset.q));chatRender()};
 $('aisend').onclick=()=>ask($('aiq').value);
 $('aiq').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask($('aiq').value)}});
-$('aishot').onclick=()=>$('aiimg').click();$('aiimg').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importShot(f)};
+$('aishot').onclick=()=>$('aiimg').click();$('aiimg').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f){go('ai');importShot(f)}};
+$('pshot').onclick=()=>{if(!aiCfg().key){go('ai');$('aiset').open=true;$('aiprov').value='gemini';aiSetUI();$('aikey').focus();toast('فعّل Gemini المجاني الأول، وبعدين ارفع الصورة');return}$('aiimg').click()};
 $('aiclear').onclick=()=>{CH=[];chSave();chatRender()};
 $('aiprov').onchange=()=>{aiSetUI();$('aimsg').textContent=''};
 $('aisave').onclick=async()=>{const o=aiRaw(),pv=$('aiprov').value,c=o[pv],k=$('aikey').value.trim();if(k&&!k.startsWith('••'))c.key=k;c.model=$('aimodel').value;
