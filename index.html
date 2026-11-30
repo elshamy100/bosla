@@ -264,7 +264,7 @@ nav.bn button.on{color:var(--gold);background:#1d2742}
       <textarea class="in" id="bk" rows="4" style="direction:ltr;font-size:12px;margin-top:8px"></textarea>
       <div class="row" style="margin-top:8px"><button class="btn" id="bexp">اعرض النسخة</button><button class="btn" id="bcopy">انسخ</button><button class="btn g" id="bimp">استرجع من النص</button></div></details></div>
     <div class="card"><h3>تثبيت التطبيق</h3><p class="mut" id="insthelp">تقدر تثبّت بوصلة المتداول كتطبيق على الموبايل أو الكمبيوتر ويفتح من غير شريط المتصفح. على آيفون: زرار المشاركة ← «إضافة إلى الشاشة الرئيسية».</p><button class="btn g w" id="install2" hidden>ثبّت التطبيق ⤓</button></div>
-    <div class="card"><h3>عن التطبيق</h3><p class="mut" style="margin:0">بوصلة المتداول — نسخة 2.1. أداة تعليمية لقراءة شارتات البورصة المصرية بشكل مبسط. كل الأرقام والخطط حسابات آلية للتعلم، مش توصية، والقرار ومسؤوليته عليك.</p><p class="mut" id="about-data" style="margin:6px 0 0"></p></div>
+    <div class="card"><h3>عن التطبيق</h3><p class="mut" style="margin:0">بوصلة المتداول — نسخة 2.2. أداة تعليمية لقراءة شارتات البورصة المصرية بشكل مبسط. كل الأرقام والخطط حسابات آلية للتعلم، مش توصية، والقرار ومسؤوليته عليك.</p><p class="mut" id="about-data" style="margin:6px 0 0"></p></div>
   </section>
 
   <!-- COMPARE -->
@@ -284,19 +284,21 @@ nav.bn button.on{color:var(--gold);background:#1d2742}
   <!-- AI ASSISTANT -->
   <section class="page" id="p-ai">
     <h2>✦ المساعد الذكي</h2>
-    <p class="mut" style="margin-top:0">اسأل عن أي سهم أو عن الفرص أو محفظتك أو أي مصطلح. بيرد على طول بالتحليل الآلي، ولو فعّلت Claude بيرد بالذكاء الاصطناعي على نفس البيانات. تعليمي، مش توصية.</p>
+    <p class="mut" style="margin-top:0">اسأل عن أي سهم أو عن الفرص أو محفظتك أو أي مصطلح. بيرد على طول بالتحليل الآلي، ولو فعّلت Gemini (فيه مجاني) أو Claude بيرد بالذكاء الاصطناعي على نفس البيانات. تعليمي، مش توصية.</p>
     <div class="zone" id="aimode"></div>
     <div class="chips" id="aisug" style="margin-top:10px"></div>
     <div class="chat" id="chat" aria-live="polite"></div>
     <div class="row" style="flex-wrap:nowrap;position:sticky;bottom:86px;background:var(--bg);padding:6px 0"><textarea class="in" id="aiq" rows="1" style="min-height:46px;resize:none" placeholder="مثلاً: حلل COMI، أو إيه أفضل فرص النهارده؟"></textarea><button class="btn g" id="aisend" style="flex:0 0 70px">ابعت</button></div>
     <div class="row" style="margin-top:4px"><button class="btn s" id="aishot">📷 استورد محفظتك من صورة</button><button class="btn s" id="aiclear">امسح المحادثة</button><input type="file" id="aiimg" accept="image/*" hidden></div>
-    <p class="mut" style="margin:6px 0 0;font-size:12px">تقدر تضيف للمحفظة بالكلام: «اشتريت 200 سهم SWDY بـ 70، و500 FWRY بـ 12» أو «بعت 100 COMI بـ 130». وبالصورة: سكرين شوت المحفظة من تطبيق شركة السمسرة (محتاج Claude).</p>
-    <details id="aiset"><summary>إعدادات الذكاء الاصطناعي (Claude)</summary>
-      <p class="mut">عشان المساعد والمحلل يستخدموا الذكاء الاصطناعي، حط مفتاح Anthropic API بتاعك. هات المفتاح من <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> وحط حد صرف شهري من إعدادات الحساب. المفتاح بيتحفظ على الجهاز ده بس، ومش بيدخل في النسخة الاحتياطية، وبيتبعت لـ Anthropic مباشرة ومش لأي حد تاني. متستخدموش على جهاز حد تاني.</p>
-      <label class="lbl" for="aikey">مفتاح API</label><input class="in" id="aikey" type="password" autocomplete="off" placeholder="sk-ant-..." style="direction:ltr">
-      <label class="lbl" for="aimodel" style="margin-top:8px">الموديل</label><select class="in" id="aimodel"><option value="claude-sonnet-5-5">Claude Sonnet 5.5 — متوازن (مقترح)</option><option value="claude-haiku-5-5">Claude Haiku 5.5 — أسرع وأرخص</option><option value="claude-opus-5-5">Claude Opus 5.5 — أقوى وأغلى</option></select>
+    <p class="mut" style="margin:6px 0 0;font-size:12px">تقدر تضيف للمحفظة بالكلام: «اشتريت 200 سهم SWDY بـ 70، و500 FWRY بـ 12» أو «بعت 100 COMI بـ 130». وبالصورة: سكرين شوت المحفظة من تطبيق شركة السمسرة (محتاج Gemini أو Claude).</p>
+    <details id="aiset"><summary>إعدادات الذكاء الاصطناعي (Gemini أو Claude)</summary>
+      <label class="lbl" for="aiprov" style="margin-top:8px">المزوّد</label><select class="in" id="aiprov"><option value="gemini">Google Gemini — فيه استخدام مجاني</option><option value="claude">Anthropic Claude — مدفوع</option></select>
+      <p class="mut" id="aihelp"></p>
+      <label class="lbl" for="aikey">مفتاح API</label><input class="in" id="aikey" type="password" autocomplete="off" style="direction:ltr">
+      <label class="lbl" for="aimodel" style="margin-top:8px">الموديل</label><select class="in" id="aimodel"></select>
       <div class="row" style="margin-top:8px"><button class="btn g" id="aisave">احفظ وجرّب</button><button class="btn" id="aidel">امسح المفتاح</button></div>
-      <p class="mut" id="aimsg"></p></details>
+      <p class="mut" id="aimsg"></p>
+      <p class="mut" style="font-size:12px">المفتاح بيتحفظ على الجهاز ده بس، ومش بيدخل في النسخة الاحتياطية، وبيتبعت مباشرة لـ Google أو Anthropic ومش لأي حد تاني. متحطوش على جهاز حد تاني.</p></details>
   </section>
 
   <!-- LEARN -->
@@ -635,18 +637,33 @@ function analystRender(s){const d=deep(s),a=an(s),col=d.score>=58?'var(--up)':d.
  $('aian').onclick=()=>on?aiAnalyze(s):(go('ai'),$('aiset').open=true,$('aikey').focus());
  $('aiask').onclick=()=>{go('ai');$('aiq').value=`حلل ${s} وقولي أهم حاجة أراقبها`;$('aiq').focus()}}
 
-/* ===== الذكاء الاصطناعي (Claude) — مفتاح المستخدم على جهازه ===== */
+/* ===== الذكاء الاصطناعي (Gemini أو Claude) — مفتاح المستخدم على جهازه ===== */
 const AIC={};
-function aiCfg(){try{return Object.assign({key:'',model:'claude-sonnet-5-5'},JSON.parse(localStorage.getItem('bosla_ai')||'{}'))}catch(e){return{key:'',model:'claude-sonnet-5-5'}}}
+const PROV={gemini:{n:'Gemini',def:'gemini-flash-latest',models:[['gemini-flash-latest','Gemini Flash (أحدث نسخة) — مقترح'],['gemini-flash-lite-latest','Gemini Flash-Lite — أسرع'],['gemini-pro-latest','Gemini Pro — أقوى (حدود المجاني أقل)']],ph:'AIza...',
+  help:'هات مفتاح مجاني من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> (حساب Gmail بس). المجاني ليه حد يومي لعدد الطلبات، وGoogle ممكن تستخدم محتوى الطلبات المجانية لتحسين خدماتها — فمتكتبش فيه بيانات شخصية حساسة.'},
+ claude:{n:'Claude',def:'claude-sonnet-5-5',models:[['claude-sonnet-5-5','Claude Sonnet 5.5 — متوازن (مقترح)'],['claude-haiku-5-5','Claude Haiku 5.5 — أسرع وأرخص'],['claude-opus-5-5','Claude Opus 5.5 — أقوى وأغلى']],ph:'sk-ant-...',
+  help:'هات المفتاح من <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>. الاستخدام مدفوع من رصيدك هناك، فحط حد صرف شهري من إعدادات الحساب.'}};
+function aiRaw(){let o={};try{o=JSON.parse(localStorage.getItem('bosla_ai')||'{}')||{}}catch(e){}
+ if(o.key&&!o.claude){o={prov:'claude',claude:{key:o.key,model:o.model||PROV.claude.def}}}
+ o.prov=PROV[o.prov]?o.prov:'gemini';['gemini','claude'].forEach(k=>{o[k]=Object.assign({key:'',model:PROV[k].def},o[k]||{})});return o}
+function aiCfg(){const o=aiRaw(),c=o[o.prov];return{prov:o.prov,key:c.key,model:c.model,name:PROV[o.prov].n}}
 function aiSave(o){try{localStorage.setItem('bosla_ai',JSON.stringify(o))}catch(e){}}
 function md(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^#{1,4}\s*(.+)$/gm,'<b class="gold">$1</b>').replace(/^\s*[-•*]\s+(.+)$/gm,'<div class="li">• $1</div>').replace(/\n/g,'<br>').replace(/<\/div><br>/g,'</div>').replace(/(<br>){3,}/g,'<br><br>')}
-const aiBox=t=>`<div class="card" style="margin:0;background:var(--bg2);border-color:#4a3d1c"><div class="k gold">✦ تحليل Claude</div><div style="font-size:14.5px;line-height:1.8">${md(t)}</div></div>`;
-async function claude(system,messages,max=1400){const c=aiCfg();if(!c.key)throw new Error('مفيش مفتاح API — حطه من إعدادات الذكاء الاصطناعي');
- let r;try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:c.model,max_tokens:max,system,messages})})}
+const aiBox=t=>`<div class="card" style="margin:0;background:var(--bg2);border-color:#4a3d1c"><div class="k gold">✦ تحليل ${esc(aiCfg().name)}</div><div style="font-size:14.5px;line-height:1.8">${md(t)}</div></div>`;
+async function llm(system,messages,max=1400){const c=aiCfg();if(!c.key)throw new Error('مفيش مفتاح API — حطه من إعدادات الذكاء الاصطناعي');
+ return c.prov==='gemini'?gemini(c,system,messages,max):anthropic(c,system,messages,max)}
+const httpErr=(st,m,prov)=>new Error(st===401||(st===400&&/API key|API_KEY/i.test(m))?'المفتاح غلط أو اتلغى':st===403?'المفتاح مالوش صلاحية: '+m:st===429?(prov==='gemini'?'خلصت حدود الاستخدام المجاني دلوقتي — استنى شوية أو جرّب بكرة':'طلبات كتير ورا بعض أو الرصيد خلص — استنى شوية أو راجع حسابك'):st===404?'الموديل ده مش متاح لمفتاحك — اختار موديل تاني':st===529||st>=500?'الخدمة عليها ضغط دلوقتي — جرّب تاني بعد شوية':'خطأ '+st+(m?': '+m:''));
+async function anthropic(c,system,messages,max){let r;try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:c.model,max_tokens:max,system,messages})})}
  catch(e){throw new Error('مقدرناش نوصل لـ Anthropic — اتأكد من النت')}
- const j=await r.json().catch(()=>({}));
- if(!r.ok){const m=j&&j.error&&j.error.message||'';throw new Error(r.status===401?'المفتاح غلط أو اتلغى':r.status===403?'المفتاح مالوش صلاحية: '+m:r.status===429?'طلبات كتير ورا بعض أو الرصيد خلص — استنى شوية أو راجع حسابك':r.status===529||r.status>=500?'الخدمة عليها ضغط دلوقتي — جرّب تاني بعد شوية':'خطأ '+r.status+(m?': '+m:''))}
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw httpErr(r.status,j&&j.error&&j.error.message||'','claude');
  return(j.content||[]).filter(x=>x.type==='text').map(x=>x.text).join('\n').trim()}
+async function gemini(c,system,messages,max){
+ const contents=messages.map(m=>({role:m.role==='assistant'?'model':'user',parts:(typeof m.content==='string'?[{type:'text',text:m.content}]:m.content).map(p=>p.type==='image'?{inline_data:{mime_type:p.source.media_type,data:p.source.data}}:{text:p.text})}));
+ let r;try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(c.model)}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':c.key},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents,generationConfig:{maxOutputTokens:Math.max(max*4,2048)}})})}
+ catch(e){throw new Error('مقدرناش نوصل لـ Google — اتأكد من النت')}
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw httpErr(r.status,j&&j.error&&j.error.message||'','gemini');
+ const cand=(j.candidates||[])[0];if(!cand){throw new Error(j.promptFeedback&&j.promptFeedback.blockReason?'Gemini رفض الطلب ('+j.promptFeedback.blockReason+')':'مفيش رد من Gemini')}
+ return((cand.content&&cand.content.parts)||[]).filter(p=>p.text&&!p.thought).map(p=>p.text).join('').trim()}
 const SYS=`انت «مساعد بوصلة»، مساعد تعليمي جوه تطبيق «بوصلة المتداول» للبورصة المصرية (EGX).
 - اتكلم بالعامية المصرية، بشكل عملي ومختصر: ابدأ بالخلاصة، وبعدين النقاط المهمة في bullets قصيرة.
 - لو المستخدم عايز يضيف أو يبيع أسهم في محفظته، قوله يكتبها بالشكل ده عشان التطبيق ينفذها: «ضيف 100 سهم COMI بـ 120» أو «بعت 100 COMI بـ 130».
@@ -664,8 +681,8 @@ function snap(s){const a=an(s),d=deep(s),st=story(s),rd=radar(s),cm=calm(s),b=hi
   مستويات:{مقاومات:d.res.map(x=>r2(x.p)),دعوم:d.sup.map(x=>r2(x.p))},شمعة_آخر_جلسة:d.cdl?d.cdl[0]:'عادية',
   قصة_السهم:st.t,رادار:rd[1],هدوء:cm.lab+' ('+cm.sc+'/100)',تقييم_فني:d.score+'/100 '+d.verdict[0],
   آخر_30_جلسة_تاريخ_فتح_أعلى_أقل_إغلاق_حجم:b.map(x=>[x.d,r2(x.o),r2(x.h),r2(x.l),r2(x.c),x.v])}}
-async function aiAnalyze(s){const box=$('aiout'),btn=$('aian');btn.disabled=true;btn.textContent='✦ Claude بيحلل…';box.innerHTML='<p class="mut">بيقرا الشارت والمؤشرات…</p>';
- try{const t=await claude(SYS,[{role:'user',content:`<data>${JSON.stringify(snap(s))}</data>\n\nاعمل تحليل فني شامل للسهم ده في حدود ٢٥٠ كلمة: الخلاصة في سطرين، الاتجاه والزخم، السيولة، أهم المستويات، شكل آخر الشموع، سيناريو صاعد وسيناريو هابط بالمستويات، وأهم ٣ حاجات يراقبها المتداول الأيام الجاية.`}]);
+async function aiAnalyze(s){const box=$('aiout'),btn=$('aian');btn.disabled=true;btn.textContent=`✦ ${aiCfg().name} بيحلل…`;box.innerHTML='<p class="mut">بيقرا الشارت والمؤشرات…</p>';
+ try{const t=await llm(SYS,[{role:'user',content:`<data>${JSON.stringify(snap(s))}</data>\n\nاعمل تحليل فني شامل للسهم ده في حدود ٢٥٠ كلمة: الخلاصة في سطرين، الاتجاه والزخم، السيولة، أهم المستويات، شكل آخر الشموع، سيناريو صاعد وسيناريو هابط بالمستويات، وأهم ٣ حاجات يراقبها المتداول الأيام الجاية.`}]);
   AIC[s]=t;if(S.cur===s&&$('aiout'))$('aiout').innerHTML=aiBox(t)}
  catch(e){box.innerHTML=`<div class="warnz">${esc(e.message)}</div>`}
  finally{if($('aian')){$('aian').disabled=false;$('aian').textContent='✦ حلّله تاني بالذكاء الاصطناعي'}}}
@@ -695,23 +712,23 @@ function localAnswer(q){const ss=symsIn(q),t=q.replace(/[؟?!.]/g,'');
  const les=LES.find(([n])=>n.split(/[ —]+/).some(w=>w.length>2&&t.includes(w)));if(les)return`**${les[0]}**\n${les[1]}`;
  if(/وقف/.test(t))return`**${LES[2][0]}**\n${LES[2][1]}`;
  if(/مضارب|استثمار|متاجر/.test(t))return'**التصنيف في التطبيق حسب حركة السهم اليومية (ATR):**\n- **مضاربة**: حركة يومية أكبر من 3.2% من السعر — صفقات من يوم لأسبوع، وقف أوسع وكمية أصغر.\n- **متاجرة**: من 2% لـ 3.2% — من أسبوع لشهر.\n- **استثمار**: أقل من 2% — سهم أهدى، من شهر لكام شهر.';
- return'أقدر أساعدك في:\n- تحليل أي سهم (اكتب الرمز زي COMI أو الاسم)\n- أفضل الفرص دلوقتي\n- مراجعة محفظتك\n- حالة السوق\n- شرح أي مصطلح (RSI، وقف الخسارة، الاختراق…)'+(aiCfg().key?'':'\n\nولو عايز ردود أذكى وأسئلة مفتوحة، فعّل Claude من الإعدادات تحت.')}
+ return'أقدر أساعدك في:\n- تحليل أي سهم (اكتب الرمز زي COMI أو الاسم)\n- أفضل الفرص دلوقتي\n- مراجعة محفظتك\n- حالة السوق\n- شرح أي مصطلح (RSI، وقف الخسارة، الاختراق…)'+(aiCfg().key?'':'\n\nولو عايز ردود أذكى وأسئلة مفتوحة، فعّل Gemini المجاني من الإعدادات تحت.')}
 function aiCtx(q){const ss=symsIn(q);if(!ss.length&&/السهم ده|السهم دا|عليه|فيه رأيك/.test(q)&&DB[S.cur])ss.push(S.cur);const B=breadth();
  return{تاريخ_آخر_جلسة:META.asOf||'بيانات تجريبية',مصدر:META.source,السوق:{عدد_الأسهم:B.n,في_اتجاه_صاعد:B.up,فوق_متوسط_50:B.abv,متوسط_تغير_آخر_جلسة:r2(B.ch)+'%'},
   السهم_المفتوح_في_الشارت:S.cur,أفضل_الفرص_الآلية:topOpps(6).map(a=>({رمز:a.s,اسم:DB[a.s].n,دخول:r2(a.e),وقف:r2(a.stop),هدف:r2(a.t1),عائد_للمخاطرة:r2(a.rr),قريب:a.near,تقييم:deep(a.s).score})),
   محفظة_المستخدم:portSnap(),إعدادات_المخاطرة:{رأس_المال:S.cap,مخاطرة_الصفقة:S.risk+'%'},أسهم_في_السؤال:ss.map(snap),
   كل_الرموز:LIST.map(s=>s+' '+DB[s].n).join('، ')}}
-function chatRender(){const c=$('chat');c.innerHTML=CH.length?CH.map((m,i)=>`<div class="msg ${m.r}">${m.r==='u'?esc(m.t).replace(/\n/g,'<br>'):md(m.t)}${m.act?actHTML(m,i):''}${m.r==='a'?`<span class="src">${m.src==='ai'?'✦ Claude':m.src==='err'?'⚠ رد آلي بعد خطأ':m.act?'أمر محفظة':'تحليل آلي'}</span>`:''}</div>`).join(''):'<p class="mut" style="text-align:center">ابدأ بسؤال أو اختار اقتراح من فوق.</p>';
+function chatRender(){const c=$('chat');c.innerHTML=CH.length?CH.map((m,i)=>`<div class="msg ${m.r}">${m.r==='u'?esc(m.t).replace(/\n/g,'<br>'):md(m.t)}${m.act?actHTML(m,i):''}${m.r==='a'?`<span class="src">${m.src==='ai'?'✦ '+(m.by||'AI'):m.src==='err'?'⚠ رد آلي بعد خطأ':m.act?'أمر محفظة':'تحليل آلي'}</span>`:''}</div>`).join(''):'<p class="mut" style="text-align:center">ابدأ بسؤال أو اختار اقتراح من فوق.</p>';
  c.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>actDo(+b.dataset.ok));c.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>{CH[+b.dataset.no].act.st='no';chSave();chatRender()});
  const last=c.lastElementChild;if(last&&CH.length)last.scrollIntoView({block:'nearest'})}
 let busy=false;
 async function ask(q){q=(q||'').trim();if(!q||busy)return;busy=true;$('aisend').disabled=true;$('aiq').value='';CH.push({r:'u',t:q});chatRender();
  const act=parseTrade(q);if(act){CH.push(act);chSave();busy=false;$('aisend').disabled=false;chatRender();return}
  const cfg=aiCfg();
- if(cfg.key){const ty=document.createElement('div');ty.className='typing';ty.textContent='✦ Claude بيكتب…';$('chat').appendChild(ty);ty.scrollIntoView({block:'nearest'});
+ if(cfg.key){const ty=document.createElement('div');ty.className='typing';ty.textContent=`✦ ${cfg.name} بيكتب…`;$('chat').appendChild(ty);ty.scrollIntoView({block:'nearest'});
   try{const hist=CH.slice(-11,-1).map(m=>({role:m.r==='u'?'user':'assistant',content:m.t}));while(hist.length&&hist[0].role!=='user')hist.shift();
    const msgs=[...hist,{role:'user',content:`<data>${JSON.stringify(aiCtx(q))}</data>\n\n${q}`}];
-   const t=await claude(SYS,msgs);CH.push({r:'a',t:t||'مفيش رد.',src:'ai'})}
+   const t=await llm(SYS,msgs);CH.push({r:'a',t:t||'مفيش رد.',src:'ai',by:cfg.name})}
   catch(e){CH.push({r:'a',t:`⚠ ${e.message}\n\n${localAnswer(q)}`,src:'err'})}}
  else CH.push({r:'a',t:localAnswer(q),src:'local'});
  chSave();busy=false;$('aisend').disabled=false;chatRender()}
@@ -739,33 +756,37 @@ function actDo(i){const m=CH[i],A=m.act;let n=0;
  A.items.forEach(x=>{if(!x.q)return;if(A.type==='add'){const mr=mirror(x.s,x.p,x.q);S.pos.push({s:x.s,q:x.q,a:x.p,note:'اتضافت من المساعد الذكي',st:0,tg:0,d:today(),score:mr?mr.score:null});n++}
   else{const k=S.pos.findIndex(p=>p.s===x.s);if(k<0)return;const p=S.pos[k],q=Math.min(x.q,p.q);closeTrade({s:p.s,q,a:+p.a,x:x.p,src:'المساعد',note:p.note||''});p.q-=q;if(p.q<=0)S.pos.splice(k,1);n++}});
  A.st=n?'ok':'no';save();chSave();chatRender();if(n&&A.type==='add')toast(`اتضاف ${n} سهم للمحفظة`)}
-/* استيراد المحفظة من صورة (سكرين شوت من شركة السمسرة) — محتاج Claude */
-async function importShot(file){if(!aiCfg().key){toast('الاستيراد من صورة محتاج تفعيل Claude من الإعدادات');$('aiset').open=true;return}
+/* استيراد المحفظة من صورة (سكرين شوت من شركة السمسرة) — محتاج Gemini أو Claude */
+async function importShot(file){if(!aiCfg().key){toast('الاستيراد من صورة محتاج تفعيل الذكاء الاصطناعي (Gemini أو Claude) من الإعدادات');$('aiset').open=true;return}
  if(file.size>4.5e6){toast('الصورة كبيرة — صغّرها لأقل من 4.5 ميجا');return}
  const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(file)});
- CH.push({r:'u',t:'📷 استيراد المحفظة من صورة'});chatRender();const ty=document.createElement('div');ty.className='typing';ty.textContent='✦ Claude بيقرا الصورة…';$('chat').appendChild(ty);
- try{const txt=await claude('انت بتستخرج بيانات محفظة أسهم من صورة. رد بـ JSON بس من غير أي كلام.',[{role:'user',content:[{type:'image',source:{type:'base64',media_type:file.type||'image/png',data:b64}},{type:'text',text:`استخرج كل الأسهم اللي في الصورة دي (محفظة من شركة سمسرة مصرية). طابق كل سهم برمز من القائمة دي: ${LIST.map(s=>s+'='+DB[s].n).join('، ')}.\nرد بالشكل ده بالظبط: {"items":[{"s":"COMI","q":100,"a":120.5}],"unmatched":["اسم سهم مش في القائمة"]}\nq = الكمية، a = متوسط سعر الشراء (لو مش ظاهر حط null).`}]}],1500);
+ CH.push({r:'u',t:'📷 استيراد المحفظة من صورة'});chatRender();const ty=document.createElement('div');ty.className='typing';ty.textContent=`✦ ${aiCfg().name} بيقرا الصورة…`;$('chat').appendChild(ty);
+ try{const txt=await llm('انت بتستخرج بيانات محفظة أسهم من صورة. رد بـ JSON بس من غير أي كلام.',[{role:'user',content:[{type:'image',source:{type:'base64',media_type:file.type||'image/png',data:b64}},{type:'text',text:`استخرج كل الأسهم اللي في الصورة دي (محفظة من شركة سمسرة مصرية). طابق كل سهم برمز من القائمة دي: ${LIST.map(s=>s+'='+DB[s].n).join('، ')}.\nرد بالشكل ده بالظبط: {"items":[{"s":"COMI","q":100,"a":120.5}],"unmatched":["اسم سهم مش في القائمة"]}\nq = الكمية، a = متوسط سعر الشراء (لو مش ظاهر حط null).`}]}],1500);
   const j=JSON.parse((txt.match(/\{[\s\S]*\}/)||['{}'])[0]),items=(j.items||[]).map(x=>({s:String(x.s||'').toUpperCase(),q:Math.floor(+x.q)||null,p:+x.a>0?+x.a:null})).filter(x=>DB[x.s]).map(x=>Object.assign(x,{auto:!x.p,p:x.p||an(x.s).c}));
   const um=(j.unmatched||[]).map(String);
-  CH.push(items.length?{r:'a',src:'ai',t:`**لقيت ${items.length} سهم في الصورة.** راجع الكميات والأسعار قبل التأكيد${um.length?`\nمش لاقي في التطبيق: ${um.join('، ')}`:''}.`,act:{type:'add',items,st:'wait'}}:{r:'a',src:'ai',t:'مقدرتش أطلع أسهم من الصورة دي. جرّب صورة أوضح لصفحة المحفظة، أو اكتبهالي: «ضيف 100 سهم COMI بـ 120».'})}
+  CH.push(items.length?{r:'a',src:'ai',by:aiCfg().name,t:`**لقيت ${items.length} سهم في الصورة.** راجع الكميات والأسعار قبل التأكيد${um.length?`\nمش لاقي في التطبيق: ${um.join('، ')}`:''}.`,act:{type:'add',items,st:'wait'}}:{r:'a',src:'ai',by:aiCfg().name,t:'مقدرتش أطلع أسهم من الصورة دي. جرّب صورة أوضح لصفحة المحفظة، أو اكتبهالي: «ضيف 100 سهم COMI بـ 120».'})}
  catch(e){CH.push({r:'a',src:'err',t:'⚠ '+(e.message||'الرد مكانش مفهوم — جرّب تاني')})}
  chSave();chatRender()}
-function aiMode(){const c=aiCfg(),name={'claude-sonnet-5-5':'Sonnet 5.5','claude-haiku-5-5':'Haiku 5.5','claude-opus-5-5':'Opus 5.5'}[c.model]||c.model;
- $('aimode').innerHTML=c.key?`<b class="upc">✦ الذكاء الاصطناعي شغال</b> — Claude ${esc(name)} بيرد على أسئلتك بالبيانات اللي في التطبيق.`:`<b>الوضع الحالي: تحليل آلي مجاني.</b> بيرد على الأسهم والفرص والمحفظة والمصطلحات. للأسئلة المفتوحة والتحليل الأعمق فعّل Claude من الإعدادات تحت.`}
-RENDER.ai=function(){aiMode();const c=aiCfg();$('aimodel').value=c.model;$('aikey').value=c.key?'••••••••'+c.key.slice(-4):'';
+function aiMode(){const c=aiCfg(),mn=(PROV[c.prov].models.find(x=>x[0]===c.model)||[0,c.model])[1].split(' — ')[0];
+ $('aimode').innerHTML=c.key?`<b class="upc">✦ الذكاء الاصطناعي شغال</b> — ${esc(mn)} بيرد على أسئلتك بالبيانات اللي في التطبيق.`:`<b>الوضع الحالي: تحليل آلي مجاني.</b> بيرد على الأسهم والفرص والمحفظة والمصطلحات. للأسئلة المفتوحة والتحليل الأعمق فعّل Gemini (فيه مجاني) أو Claude من الإعدادات تحت.`}
+function aiSetUI(){const o=aiRaw(),pv=$('aiprov').value||o.prov,P=PROV[pv],c=o[pv];$('aiprov').value=pv;$('aihelp').innerHTML=P.help;$('aikey').placeholder=P.ph;
+ $('aikey').value=c.key?'••••••••'+c.key.slice(-4):'';const ms=P.models.some(x=>x[0]===c.model)?P.models:[[c.model,c.model],...P.models];
+ $('aimodel').innerHTML=ms.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');$('aimodel').value=c.model}
+RENDER.ai=function(){aiMode();$('aiprov').value=aiRaw().prov;aiSetUI();
  $('aisug').innerHTML=SUG.map(x=>`<button class="chip" data-q="${esc(x)}">${esc(x)}</button>`).join('');
  $('aisug').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>ask(b.dataset.q));chatRender()};
 $('aisend').onclick=()=>ask($('aiq').value);
 $('aiq').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask($('aiq').value)}});
 $('aishot').onclick=()=>$('aiimg').click();$('aiimg').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importShot(f)};
 $('aiclear').onclick=()=>{CH=[];chSave();chatRender()};
-$('aisave').onclick=async()=>{const c=aiCfg(),k=$('aikey').value.trim();if(k&&!k.startsWith('••'))c.key=k;c.model=$('aimodel').value;
- if(!c.key){$('aimsg').textContent='اكتب المفتاح الأول.';return}aiSave(c);$('aimsg').textContent='بيجرّب المفتاح…';$('aisave').disabled=true;
- try{await claude('رد بكلمة واحدة.',[{role:'user',content:'قول: تمام'}],10);$('aimsg').innerHTML='<span class="upc">✓ المفتاح شغال. المساعد والمحلل بقوا بالذكاء الاصطناعي.</span>'}
+$('aiprov').onchange=()=>{aiSetUI();$('aimsg').textContent=''};
+$('aisave').onclick=async()=>{const o=aiRaw(),pv=$('aiprov').value,c=o[pv],k=$('aikey').value.trim();if(k&&!k.startsWith('••'))c.key=k;c.model=$('aimodel').value;
+ if(!c.key){$('aimsg').textContent='اكتب المفتاح الأول.';return}o.prov=pv;aiSave(o);$('aimsg').textContent='بيجرّب المفتاح…';$('aisave').disabled=true;
+ try{await llm('رد بكلمة واحدة.',[{role:'user',content:'قول: تمام'}],10);$('aimsg').innerHTML=`<span class="upc">✓ المفتاح شغال. المساعد والمحلل بقوا بـ ${esc(PROV[pv].n)}.</span>`}
  catch(e){$('aimsg').innerHTML=`<span class="dnc">${esc(e.message)}</span>`}
- $('aisave').disabled=false;RENDER.ai()};
-$('aidel').onclick=()=>{const c=aiCfg();c.key='';aiSave(c);$('aimsg').textContent='اتمسح المفتاح من الجهاز ده.';RENDER.ai()};
-$('aimodel').onchange=()=>{const c=aiCfg();c.model=$('aimodel').value;aiSave(c);aiMode()};
+ $('aisave').disabled=false;aiMode();aiSetUI()};
+$('aidel').onclick=()=>{const o=aiRaw(),pv=$('aiprov').value;o[pv].key='';aiSave(o);$('aimsg').textContent='اتمسح المفتاح من الجهاز ده.';aiMode();aiSetUI()};
+$('aimodel').onchange=()=>{const o=aiRaw(),pv=$('aiprov').value;o[pv].model=$('aimodel').value;if(o[pv].key)o.prov=pv;aiSave(o);aiMode()};
 
 /* ===== صفحة الشارت ===== */
 let tvLoaded=null;

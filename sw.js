@@ -2,7 +2,7 @@
    - ملفات التطبيق: من الكاش الأول (يفتح فورًا ومن غير نت)، وبيتحدّث في الخلفية
    - stocks.json: من النت الأول عشان الأسعار تبقى أحدث حاجة، ولو مفيش نت من الكاش
    غيّر VERSION مع كل تعديل في index.html عشان المستخدمين ياخدوا النسخة الجديدة */
-const VERSION = 'bosla-v2.1.0';
+const VERSION = 'bosla-v2.2.0';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
