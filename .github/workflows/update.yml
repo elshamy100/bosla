@@ -1,0 +1,45 @@
+name: تحديث أسعار البورصة المصرية
+
+on:
+  schedule:
+    # 13:20 UTC من الأحد للخميس = بعد إغلاق الجلسة (2:30 م القاهرة) بحوالي ساعة إلا ربع شتاءً
+    # ملحوظة: GitHub ممكن يأخر الجدولة شوية في أوقات الزحمة
+    - cron: "20 13 * * 0-4"
+  workflow_dispatch: {}   # زرار «Run workflow» للتشغيل اليدوي من تبويب Actions
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-stocks
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: تثبيت المكتبات
+        run: pip install -r requirements.txt
+
+      - name: تحميل الأسعار وتحديث stocks.json
+        run: python scripts/update_stocks.py
+
+      - name: حفظ التغييرات
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add stocks.json
+          if git diff --cached --quiet; then
+            echo "مفيش تغيير في الأسعار"
+          else
+            git commit -m "تحديث الأسعار $(TZ=Africa/Cairo date +'%Y-%m-%d %H:%M')"
+            git push
+          fi
