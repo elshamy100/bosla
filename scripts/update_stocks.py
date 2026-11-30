@@ -11,16 +11,24 @@
     python scripts/update_stocks.py              # تحديث كل الأسهم في symbols.json
     python scripts/update_stocks.py --bars 200   # عدد الجلسات اللي تتحفظ لكل سهم
 
-قائمة الأسهم وأسماءها العربي في symbols.json في جذر المستودع — زوّد أو شيل منها براحتك.
+قائمة الأسهم في symbols.json. لكل سهم:
+    "s": رمز البورصة المصرية (اللي بيظهر في التطبيق)
+    "n": الاسم العربي
+    "y": (اختياري) رموز Yahoo البديلة بالترتيب، لو الرمز العادي SYM.CA مش شغال
+    "q": (اختياري) اسم إنجليزي للبحث في Yahoo لو كل الرموز فشلت
+
+فحص الجودة: بعد التحميل كل سهم بيتفحص (بيانات قديمة، قفزات غير منطقية، أيام من غير تداول،
+شموع متلخبطة) والتحذيرات بتتكتب في الملف وبتظهر في التطبيق وفي ملخص الـAction.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import math
+import os
 import sys
 import time
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -32,6 +40,8 @@ OUT_FILE = ROOT / "stocks.json"
 CAIRO = ZoneInfo("Africa/Cairo")
 MIN_BARS = 60          # التطبيق محتاج ٦٠ جلسة على الأقل لحساب متوسط ٥٠ والدعم والمقاومة
 MIN_SUCCESS = 0.5      # لو أقل من نص الأسهم نجح تحميلها، منكتبش الملف (نحافظ على القديم)
+JUMP_PCT = 20.0        # تغير يومي أكبر من كده في الإغلاق = قفزة تستاهل مراجعة
+STALE_DAYS = 5         # آخر شمعة أقدم من آخر جلسة في السوق بالأيام دي = بيانات قديمة
 
 
 def rnd(x: float) -> float:
@@ -39,29 +49,86 @@ def rnd(x: float) -> float:
     return round(float(x), 3)
 
 
-def fetch_one(sym: str, bars: int, retries: int = 3):
-    ticker = f"{sym}.CA"
-    last_err = None
-    for attempt in range(1, retries + 1):
-        try:
-            df = yf.Ticker(ticker).history(period="2y", interval="1d", auto_adjust=False, actions=False)
-            if df is None or df.empty:
-                raise ValueError("مفيش بيانات راجعة")
-            df = df.dropna(subset=["Open", "High", "Low", "Close"])
-            df = df[(df["Close"] > 0) & (df["High"] >= df["Low"])]
-            if len(df) < MIN_BARS:
-                raise ValueError(f"بيانات قليلة ({len(df)} جلسة)")
-            df = df.tail(bars)
-            out = []
-            for idx, r in df.iterrows():
-                vol = r.get("Volume", 0)
-                vol = 0 if vol is None or (isinstance(vol, float) and math.isnan(vol)) else int(vol)
-                out.append([idx.strftime("%Y-%m-%d"), rnd(r["Open"]), rnd(r["High"]), rnd(r["Low"]), rnd(r["Close"]), vol])
-            return out
-        except Exception as e:  # noqa: BLE001 — أي خطأ من المصدر نعيد المحاولة
-            last_err = e
-            time.sleep(1.5 * attempt)
-    raise RuntimeError(f"{ticker}: {last_err}")
+def download(ticker: str, bars: int):
+    """يرجّع (الشموع، عدد الشموع اللي اتصلحت) أو يرفع خطأ."""
+    df = yf.Ticker(ticker).history(period="2y", interval="1d", auto_adjust=False, actions=False)
+    if df is None or df.empty:
+        raise ValueError("مفيش بيانات راجعة")
+    df = df.dropna(subset=["Open", "High", "Low", "Close"])
+    df = df[(df["Close"] > 0) & (df["Open"] > 0)]
+    if len(df) < MIN_BARS:
+        raise ValueError(f"بيانات قليلة ({len(df)} جلسة)")
+    df = df.tail(bars)
+    out, fixed = [], 0
+    for idx, r in df.iterrows():
+        o, h, l, c = rnd(r["Open"]), rnd(r["High"]), rnd(r["Low"]), rnd(r["Close"])
+        # Yahoo أحيانًا بيرجّع أعلى/أقل سعر مش شاملين الفتح أو الإغلاق — نصلحها
+        hh, ll = max(h, o, c), min(l, o, c)
+        if hh != h or ll != l:
+            fixed += 1
+        vol = r.get("Volume", 0)
+        vol = 0 if vol is None or (isinstance(vol, float) and math.isnan(vol)) else int(vol)
+        out.append([idx.strftime("%Y-%m-%d"), o, hh, ll, c, vol])
+    return out, fixed
+
+
+def search_tickers(query: str) -> list[str]:
+    """بحث في Yahoo عن رموز البورصة المصرية (.CA) بالاسم الإنجليزي."""
+    try:
+        res = yf.Search(query, max_results=10)
+        quotes = getattr(res, "quotes", None) or []
+        return [q["symbol"] for q in quotes if str(q.get("symbol", "")).endswith(".CA")]
+    except Exception:  # noqa: BLE001 — البحث اختياري، لو فشل نكمل
+        return []
+
+
+def fetch_one(item: dict, bars: int, retries: int = 2):
+    """يجرّب الرموز بالترتيب: y المحددة، وبعدين SYM.CA، وبعدين نتايج البحث بالاسم."""
+    sym = item["s"].upper()
+    cands = list(item.get("y") or [])
+    if f"{sym}.CA" not in cands:
+        cands.append(f"{sym}.CA")
+    errors, searched = [], False
+    i = 0
+    while i < len(cands):
+        t = cands[i]
+        for attempt in range(1, retries + 1):
+            try:
+                data, fixed = download(t, bars)
+                return t, data, fixed
+            except Exception as e:  # noqa: BLE001
+                err = e
+                time.sleep(1.2 * attempt)
+        errors.append(f"{t}: {err}")
+        i += 1
+        if i == len(cands) and not searched and item.get("q"):
+            searched = True
+            extra = [x for x in search_tickers(item["q"]) if x not in cands]
+            if extra:
+                print(f"  ↳ بحث «{item['q']}» لقى: {', '.join(extra)}", file=sys.stderr)
+            cands.extend(extra)
+    raise RuntimeError(" | ".join(errors))
+
+
+def quality(bars: list, market_last: str) -> list[str]:
+    """تحذيرات جودة البيانات لسهم واحد (بالعامية، بتظهر في التطبيق)."""
+    w = []
+    last = bars[-1][0]
+    gap = (date.fromisoformat(market_last) - date.fromisoformat(last)).days
+    if gap >= STALE_DAYS:
+        w.append(f"آخر سعر من {last} — أقدم من باقي السوق بـ {gap} يوم")
+    recent = bars[-60:]
+    for prev, cur in zip(recent, recent[1:]):
+        ch = (cur[4] / prev[4] - 1) * 100
+        if abs(ch) > JUMP_PCT:
+            w.append(f"قفزة {ch:+.1f}% يوم {cur[0]} — ممكن تكون أسهم مجانية/تجزئة أو خطأ في المصدر")
+    zero = sum(1 for b in bars[-5:] if b[5] == 0)
+    if zero >= 3:
+        w.append(f"مفيش تداول في {zero} من آخر ٥ جلسات — ممكن يكون موقوف")
+    closes = [b[4] for b in bars[-5:]]
+    if len(set(closes)) == 1 and zero < 3:
+        w.append("نفس سعر الإغلاق آخر ٥ جلسات — اتأكد إن السهم مش موقوف")
+    return w
 
 
 def main() -> int:
@@ -73,23 +140,32 @@ def main() -> int:
     old = {}
     if OUT_FILE.exists():
         try:
-            old = {x["s"]: x for x in json.loads(OUT_FILE.read_text(encoding="utf-8")).get("stocks", [])}
+            j = json.loads(OUT_FILE.read_text(encoding="utf-8"))
+            if not j.get("sample"):
+                # نحتفظ بس بالأسهم اللي جت فعلًا من Yahoo (عليها حقل y)، مش بيانات النموذج التجريبي
+                old = {x["s"]: x for x in j.get("stocks", []) if x.get("y")}
         except Exception:  # noqa: BLE001
             old = {}
 
-    stocks, failed = [], []
+    stocks, failed, dropped, fixed_total = [], [], [], 0
     for item in symbols:
         s, n = item["s"].upper(), item.get("n", item["s"])
         try:
-            bars = fetch_one(s, args.bars)
-            stocks.append({"s": s, "n": n, "bars": bars})
-            print(f"✓ {s}: {len(bars)} جلسة، آخر إغلاق {bars[-1][4]} ({bars[-1][0]})")
+            ticker, bars, fixed = fetch_one(item, args.bars)
+            fixed_total += fixed
+            stocks.append({"s": s, "n": n, "y": ticker, "bars": bars})
+            alt = f" عن طريق {ticker}" if ticker != f"{s}.CA" else ""
+            print(f"✓ {s}: {len(bars)} جلسة، آخر إغلاق {bars[-1][4]} ({bars[-1][0]}){alt}")
         except Exception as e:  # noqa: BLE001
             failed.append(s)
-            print(f"✗ {e}", file=sys.stderr)
-            if s in old and not old[s].get("sample"):
-                stocks.append(old[s])  # نحتفظ بآخر بيانات سليمة للسهم ده
-                print(f"  ↳ احتفظنا ببيانات {s} القديمة", file=sys.stderr)
+            print(f"✗ {s}: {e}", file=sys.stderr)
+            if s in old:
+                old[s]["stale"] = True
+                stocks.append(old[s])
+                print(f"  ↳ احتفظنا ببيانات {s} القديمة الحقيقية", file=sys.stderr)
+            else:
+                dropped.append(s)
+                print(f"  ↳ {s} اتشال من الملف (مفيش له بيانات حقيقية قبل كده)", file=sys.stderr)
         time.sleep(0.4)  # منضغطش على المصدر
 
     ok = len(symbols) - len(failed)
@@ -97,17 +173,47 @@ def main() -> int:
         print(f"فشل تحميل {len(failed)} من {len(symbols)} سهم — مش هنكتب الملف عشان منبوظش البيانات القديمة.", file=sys.stderr)
         return 1
 
-    as_of = max(x["bars"][-1][0] for x in stocks)
+    # آخر جلسة في السوق = أكتر تاريخ متكرر كآخر شمعة (أدق من الأحدث، لو سهم واحد جه بتاريخ غريب)
+    lasts = [x["bars"][-1][0] for x in stocks]
+    as_of = max(set(lasts), key=lambda d: (lasts.count(d), d))
+
+    warned = {}
+    for x in stocks:
+        w = quality(x["bars"], as_of)
+        if x.get("stale"):
+            w.insert(0, "التحميل فشل النهارده — دي آخر بيانات سليمة اتحفظت")
+        x.pop("stale", None)
+        if w:
+            x["warn"] = w
+            warned[x["s"]] = w
+        else:
+            x.pop("warn", None)
+
     payload = {
         "updated": datetime.now(CAIRO).isoformat(timespec="seconds"),
         "asOf": as_of,
         "source": "Yahoo Finance (.CA)",
         "sample": False,
         "failed": failed,
+        "dropped": dropped,
         "stocks": stocks,
     }
     OUT_FILE.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"اتكتب {OUT_FILE.name}: {len(stocks)} سهم، آخر جلسة {as_of}" + (f"، فشل: {', '.join(failed)}" if failed else ""))
+
+    # ملخص الجودة
+    lines = [f"## تحديث الأسعار — {as_of}", "",
+             f"- اتحمّل: **{ok}** من {len(symbols)} سهم",
+             f"- فشل: {', '.join(failed) or 'مفيش'}",
+             f"- اتشال من الملف: {', '.join(dropped) or 'مفيش'}",
+             f"- شموع اتصلحت (أعلى/أقل مش شاملين الفتح أو الإغلاق): {fixed_total}",
+             f"- أسهم عليها تحذيرات: {len(warned)}"]
+    for s, w in warned.items():
+        lines += [f"  - **{s}**: " + " · ".join(w)]
+    summary = "\n".join(lines)
+    print("\n" + summary)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
+            fh.write(summary + "\n")
     return 0
 
 
