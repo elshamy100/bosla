@@ -75,6 +75,7 @@ a.chip{color:var(--gold2);font-weight:600}
 .fchips .chip[aria-pressed=true]::before{content:"✓"}
 .fig{position:relative;height:340px;background:#0a111f;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%}
+#tape{min-height:46px;margin:0 0 12px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}#tvinfo{margin:10px 0;border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}.tvnote{font-size:12px;margin:4px 0 0}
 #tv{height:420px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);margin:12px 0}
 .lv{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line)}
 .lv:last-child{border:0}.lv .n{flex:1}.lv .v{font-weight:800;direction:ltr}.lv .p{direction:ltr;font-size:12px;color:var(--mut);width:60px;text-align:left}
@@ -173,6 +174,7 @@ nav.bn button.on{color:var(--gold);background:#1d2742}
 
   <!-- HOME -->
   <section class="page" id="p-home">
+    <div id="tapebox" hidden><div id="tape"></div><p class="mut tvnote">أسعار TradingView — متأخرة عن البورصة، وللعرض بس.</p></div>
     <input class="in" id="hsearch" placeholder="ابحث عن سهم أو اسم شركة… (مثلاً COMI)" list="syms" autocomplete="off">
     <datalist id="syms"></datalist>
     <div class="grid3" style="margin-top:12px" id="tiles"></div>
@@ -197,6 +199,7 @@ nav.bn button.on{color:var(--gold);background:#1d2742}
       <div class="card" id="radar"></div>
       <div class="card" id="calm"></div>
     </div>
+    <div id="tvinfobox" hidden><div id="tvinfo"></div><p class="mut tvnote">السعر ده من TradingView ومتأخر. الخطة والإشارة محسوبين على آخر إغلاق في البيانات.</p></div>
     <div id="tvbox" hidden><div id="tv"></div></div>
     <div class="fig"><canvas id="cv"></canvas></div>
     <p class="mut">الخطوط على الشارت: ذهبي = منطقة الدخول، أخضر = الأهداف، أحمر = الوقف، أبيض/رمادي = متوسط ٢٠ و٥٠ يوم، والسهم الرمادي على اليمين = آخر إغلاق.</p>
@@ -271,7 +274,7 @@ nav.bn button.on{color:var(--gold);background:#1d2742}
       <textarea class="in" id="bk" rows="4" style="direction:ltr;font-size:12px;margin-top:8px"></textarea>
       <div class="row" style="margin-top:8px"><button class="btn" id="bexp">اعرض النسخة</button><button class="btn" id="bcopy">انسخ</button><button class="btn g" id="bimp">استرجع من النص</button></div></details></div>
     <div class="card"><h3>تثبيت التطبيق</h3><p class="mut" id="insthelp">تقدر تثبّت بوصلة المتداول كتطبيق على الموبايل أو الكمبيوتر ويفتح من غير شريط المتصفح. على آيفون: زرار المشاركة ← «إضافة إلى الشاشة الرئيسية».</p><button class="btn g w" id="install2" hidden>ثبّت التطبيق ⤓</button></div>
-    <div class="card"><h3>عن التطبيق</h3><p class="mut" style="margin:0">بوصلة المتداول — نسخة 2.3. أداة تعليمية لقراءة شارتات البورصة المصرية بشكل مبسط. كل الأرقام والخطط حسابات آلية للتعلم، مش توصية، والقرار ومسؤوليته عليك.</p><p class="mut" id="about-data" style="margin:6px 0 0"></p></div>
+    <div class="card"><h3>عن التطبيق</h3><p class="mut" style="margin:0">بوصلة المتداول — نسخة 2.4. أداة تعليمية لقراءة شارتات البورصة المصرية بشكل مبسط. كل الأرقام والخطط حسابات آلية للتعلم، مش توصية، والقرار ومسؤوليته عليك.</p><p class="mut" id="about-data" style="margin:6px 0 0"></p></div>
   </section>
 
   <!-- COMPARE -->
@@ -909,9 +912,16 @@ $('fA200').onchange=()=>{scState().f.a200=$('fA200').checked;save();RENDER.scan(
 $('fclr').onclick=()=>{scState().f=Object.assign({},FDEF);save();RENDER.scan()};
 
 /* ===== صفحة الشارت ===== */
-let tvLoaded=null;
-function loadTV(s){const mk=()=>{try{$('tv').innerHTML='';new TradingView.widget({container_id:'tv',symbol:'EGX:'+s,interval:'D',theme:'dark',locale:'ar_AE',autosize:true,timezone:'Africa/Cairo'});$('tvbox').hidden=false}catch(e){}};
+let tvLoaded=null,tvSym=null,tvInfoSym=null,tapeKey=null;
+/* ويدجتس TradingView الرسمية (embed). لو الموقع مش مسموح يحمّلها، الصندوق بيفضل مخفي */
+function tvEmbed(box,el,name,cfg){try{const w=$(el);w.innerHTML='';const c=document.createElement('div');c.className='tradingview-widget-container';const i=document.createElement('div');i.className='tradingview-widget-container__widget';c.appendChild(i);const sc=document.createElement('script');sc.src='https://s3.tradingview.com/external-embedding/embed-widget-'+name+'.js';sc.async=true;sc.textContent=JSON.stringify(cfg);sc.onload=()=>{$(box).hidden=false};sc.onerror=()=>{$(box).hidden=true};c.appendChild(sc);w.appendChild(c)}catch(e){}}
+function loadInfo(s){if(tvInfoSym===s)return;tvInfoSym=s;tvEmbed('tvinfobox','tvinfo','symbol-info',{symbol:'EGX:'+s,width:'100%',locale:'ar_AE',colorTheme:'dark',isTransparent:true})}
+function loadTape(){const ls=[...new Set([...S.pos.map(p=>p.s),...S.watch,'COMI','TMGH','HRHO','EAST','ABUK','SWDY','ETEL','FWRY'])].filter(x=>/^[A-Z0-9]{2,8}$/.test(x)).slice(0,20);
+ const key=ls.join(',');if(key===tapeKey)return;tapeKey=key;
+ tvEmbed('tapebox','tape','ticker-tape',{symbols:[{proName:'EGX:EGX30',title:'EGX30'},...ls.map(x=>({proName:'EGX:'+x,title:x}))],showSymbolLogo:false,isTransparent:true,displayMode:'compact',colorTheme:'dark',locale:'ar_AE'})}
+function loadTV(s){if(tvSym===s&&tvLoaded===true)return;tvSym=s;const mk=()=>{try{$('tv').innerHTML='';new TradingView.widget({container_id:'tv',symbol:'EGX:'+s,interval:'D',theme:'dark',locale:'ar_AE',autosize:true,timezone:'Africa/Cairo'});$('tvbox').hidden=false}catch(e){}};
  if(tvLoaded===true)return mk();if(tvLoaded===false)return;const sc=document.createElement('script');sc.src='https://s3.tradingview.com/tv.js';sc.onload=()=>{tvLoaded=true;mk()};sc.onerror=()=>{tvLoaded=false};document.head.appendChild(sc)}
+RENDER.home=()=>loadTape();
 RENDER.chart=function(){const s=S.cur,d=DB[s],a=an(s);
  const chips=[...new Set([s,...S.watch.filter(x=>DB[x]),...visible()])].slice(0,S.focus?40:14);
  $('story').innerHTML=storyHTML(s);$('radar').innerHTML=radarHTML(s);$('calm').innerHTML=calmHTML(s);
@@ -940,7 +950,7 @@ RENDER.chart=function(){const s=S.cur,d=DB[s],a=an(s);
  $('c2port').onclick=()=>{$('psym').value=s;$('pqty').value=+$('shr').value||(+$('amt').value?Math.floor(+$('amt').value/a.e):rq)||'';$('pavg').value=a.e.toFixed(2);$('pnote').value=`${a.sig[0]} · ${a.type} · دخول ${f2(a.e)} هدف ${f2(a.t1)} وقف ${f2(a.stop)}`;go('port');toast('راجع البيانات واضغط إضافة')};
  $('c2alert').onclick=()=>{addAlert({s,o:a.c>a.ez[1]?'le':'ge',p:+(a.c>a.ez[1]?a.ez[1]:a.ez[0]).toFixed(2),why:'منطقة الدخول'})};
  $('read').innerHTML=readText(a).map(([t,b])=>`<details><summary>${t}</summary><p class="mut" style="margin:6px 0 0">${b}</p></details>`).join('');
- requestAnimationFrame(()=>draw($('cv'),s));loadTV(s)};
+ requestAnimationFrame(()=>draw($('cv'),s));loadTV(s);loadInfo(s)};
 function readText(a){return[
  ['الشارت بيقول إيه؟',a.up?`السهم في اتجاه صاعد: السعر فوق متوسط ٢٠ يوم (${f2(a.s20)}) والمتوسط ده فوق متوسط ٥٠ يوم (${f2(a.s50)}). ده معناه إن المشترين ماسكين الدفة.`:a.abv?`السعر فوق متوسط ٥٠ يوم (${f2(a.s50)}) بس الاتجاه القصير مش واضح. استنى تأكيد قبل ما تدخل.`:`السعر تحت متوسط ٥٠ يوم (${f2(a.s50)}) — الاتجاه هابط أو عرضي، والأفضل تتفرج من بره.`],
  ['الدعم والمقاومة',`أقل سعر في آخر ٢٠ جلسة كان ${f2(a.lo20)} ودي منطقة دعم، وأعلى سعر ${f2(a.hi20)} ودي مقاومة قريبة. أعلى سعر في ٦٠ جلسة ${f2(a.hi60)}.`],
