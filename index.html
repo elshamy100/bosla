@@ -76,6 +76,7 @@ a.chip{color:var(--gold2);font-weight:600}
 .fig{position:relative;height:340px;background:#0a111f;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%}
 #tape{min-height:46px;margin:0 0 12px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}#tvinfo{margin:10px 0;border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}.tvnote{font-size:12px;margin:4px 0 0}
+.lv td,.lv th{padding:6px 4px;font-size:13px;vertical-align:middle}.lv input[type=number]{width:92px;min-height:36px;padding:4px 6px;font-size:16px;direction:ltr}.lv tr.bad td{background:#2a1212}.lv .x{color:var(--red);font-size:12px}
 #tv{height:420px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);margin:12px 0}
 .lv{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line)}
 .lv:last-child{border:0}.lv .n{flex:1}.lv .v{font-weight:800;direction:ltr}.lv .p{direction:ltr;font-size:12px;color:var(--mut);width:60px;text-align:left}
@@ -180,6 +181,7 @@ nav.bn button.on{color:var(--gold);background:#1d2742}
     <div class="grid3" style="margin-top:12px" id="tiles"></div>
     <button class="btn g w" style="margin-top:14px" data-go="chart">ادخل التطبيق ←</button>
     <button class="btn w" style="margin-top:8px;border-color:var(--gold);color:var(--gold2)" data-go="ai">✦ اسأل المساعد الذكي</button>
+    <button class="btn w" style="margin-top:8px" id="lshot2">📷 حدّث الأسعار من سكرين شوت</button>
     <button class="btn w" style="margin-top:8px" id="install1" hidden>ثبّت التطبيق على جهازك ⤓</button>
     <label class="mut" style="display:flex;gap:8px;justify-content:center;margin-top:10px"><input type="checkbox" id="skiphome"> افتح على الشارت على طول المرة الجاية</label>
     <div class="card mut" id="sess" style="text-align:center"></div>
@@ -253,6 +255,13 @@ nav.bn button.on{color:var(--gold);background:#1d2742}
   <!-- TOOLS -->
   <section class="page" id="p-tools">
     <h2>أدوات</h2>
+    <div class="card" id="lcard" style="border-color:#4a3d1c"><h3>📷 حدّث الأسعار من سكرين شوت</h3>
+      <p class="mut" style="margin-top:0">صوّر شاشة الأسعار من تطبيق شركة السمسرة أو أي موقع أسعار وارفعها. الذكاء الاصطناعي بيقرا الرمز والسعر (والأعلى والأقل والحجم لو ظاهرين)، وانت بتراجع الأرقام قبل ما تتحفظ. الأسعار دي بتتحط كجلسة النهارده، فالخطط والإشارات والتنبيهات بتتحسب عليها. أول ما ملف الأسعار اليومي يتحدث بجلسة أحدث، بتتشال لوحدها.</p>
+      <div class="row"><button class="btn g" id="lshot">📷 ارفع سكرين شوت</button><button class="btn s" id="lclear" hidden>امسح أسعار الصور</button></div>
+      <input type="file" id="limg" accept="image/*" multiple hidden>
+      <div id="lstat" class="mut" style="margin-top:8px"></div>
+      <div id="lprev"></div>
+    </div>
     <div class="card"><h3>حاسبة حجم الصفقة</h3><p class="mut">بتحسبلك عدد الأسهم بحيث لو الوقف ضرب متخسرش أكتر من نسبة محددة من رأس مالك. رأس المال ونسبة المخاطرة بيتحفظوا وبيتستخدموا تلقائي في خطة الدخول بصفحة الشارت.</p>
       <div class="row"><div><label class="lbl" for="tcap">رأس المال</label><input class="in" id="tcap" type="number"></div><div><label class="lbl" for="trisk">المخاطرة % في الصفقة</label><input class="in" id="trisk" type="number" step="0.1"></div></div>
       <div class="row" style="margin-top:8px"><div><label class="lbl" for="tsym">املاها من خطة سهم (اختياري)</label><input class="in" id="tsym" list="syms" placeholder="الرمز" autocomplete="off"></div><div><label class="lbl" for="tin">سعر الدخول</label><input class="in" id="tin" type="number"></div><div><label class="lbl" for="tst">سعر الوقف</label><input class="in" id="tst" type="number"></div><div><label class="lbl" for="ttg">الهدف (اختياري)</label><input class="in" id="ttg" type="number"></div></div>
@@ -274,7 +283,7 @@ nav.bn button.on{color:var(--gold);background:#1d2742}
       <textarea class="in" id="bk" rows="4" style="direction:ltr;font-size:12px;margin-top:8px"></textarea>
       <div class="row" style="margin-top:8px"><button class="btn" id="bexp">اعرض النسخة</button><button class="btn" id="bcopy">انسخ</button><button class="btn g" id="bimp">استرجع من النص</button></div></details></div>
     <div class="card"><h3>تثبيت التطبيق</h3><p class="mut" id="insthelp">تقدر تثبّت بوصلة المتداول كتطبيق على الموبايل أو الكمبيوتر ويفتح من غير شريط المتصفح. على آيفون: زرار المشاركة ← «إضافة إلى الشاشة الرئيسية».</p><button class="btn g w" id="install2" hidden>ثبّت التطبيق ⤓</button></div>
-    <div class="card"><h3>عن التطبيق</h3><p class="mut" style="margin:0">بوصلة المتداول — نسخة 2.4. أداة تعليمية لقراءة شارتات البورصة المصرية بشكل مبسط. كل الأرقام والخطط حسابات آلية للتعلم، مش توصية، والقرار ومسؤوليته عليك.</p><p class="mut" id="about-data" style="margin:6px 0 0"></p></div>
+    <div class="card"><h3>عن التطبيق</h3><p class="mut" style="margin:0">بوصلة المتداول — نسخة 2.5. أداة تعليمية لقراءة شارتات البورصة المصرية بشكل مبسط. كل الأرقام والخطط حسابات آلية للتعلم، مش توصية، والقرار ومسؤوليته عليك.</p><p class="mut" id="about-data" style="margin:6px 0 0"></p></div>
   </section>
 
   <!-- COMPARE -->
@@ -385,7 +394,7 @@ const STOCKS=[
 let DB={},HIST={},A={},DEEP={},LIST=[],META={src:'none'},IDX=null;
 
 /* ===== تخزين ===== */
-const DEF={watch:['COMI','ALCN'],pos:[],alerts:[],closed:[],paper:{cash:100000,hold:{},log:[]},skip:false,cur:'COMI',note:true,read:[],cap:100000,risk:1,focus:false,coolAck:'',cmp:[],of:{type:'الكل',up:false,rr:false,near:false,vol:false,sort:'rr'}};
+const DEF={watch:['COMI','ALCN'],pos:[],alerts:[],closed:[],paper:{cash:100000,hold:{},log:[]},skip:false,cur:'COMI',note:true,read:[],cap:100000,risk:1,focus:false,coolAck:'',cmp:[],of:{type:'الكل',up:false,rr:false,near:false,vol:false,sort:'rr'},live:null};
 let S;
 function loadS(o){S=Object.assign({},DEF,o||{});S.of=Object.assign({},DEF.of,S.of||{});S.paper=Object.assign({},DEF.paper,S.paper||{});
  ['watch','pos','alerts','read','closed','cmp'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]})}
@@ -428,6 +437,7 @@ async function loadData(){DB={};HIST={};A={};IDX=null;ROWS=null;
   STOCKS.forEach(([s,n,p,c])=>{DB[s]={s,n,p,c,d:'',warn:[],sec:''};HIST[s]=synth(s,p)});
   META={src:'demo',updated:null,asOf:'',source:'بيانات مدمجة احتياطية',loaded:new Date(),err:String(e.message||e)};
  }
+ applyLive();
  LIST=Object.keys(DB);DEEP={};
  if(!DB[S.cur])S.cur=LIST[0];
  $('syms').innerHTML=LIST.map(s=>`<option value="${esc(s)}">${esc(DB[s].n)}</option>`).join('');
@@ -438,6 +448,7 @@ function dataStatus(){const m=META,age=m.updated?(Date.now()-m.updated)/864e5:nu
  if(m.src==='file'){const stale=age!=null&&age>4;cls=stale?'warn':'on';lab=m.updated?'تحديث '+shortDT(m.updated):'بيانات حية';src=`<i class="dot ${cls}" style="display:inline-block"></i> بيانات من stocks.json (${esc(m.source)})${stale?' — قديمة شوية، اتأكد إن التحديث اليومي شغال':''}`}
  else if(m.src==='sample'){cls='warn';lab='تجريبي '+(m.updated?shortDT(m.updated):'');src='<i class="dot warn" style="display:inline-block"></i> stocks.json الحالي نموذج تجريبي — شغّل سكريبت التحديث عشان تجيب أسعار حقيقية'}
  else{cls='';lab='احتياطي '+shortDT(m.loaded);src=`<i class="dot" style="display:inline-block"></i> مقدرناش نقرا stocks.json (${esc(m.err||'')}) — شغالين على البيانات المدمجة التجريبية`}
+ if(m.live){cls='on';lab='صورة '+shortDT(new Date(m.live.at));src+=`<br><i class="dot on" style="display:inline-block"></i> أسعار ${m.live.n} سهم من سكرين شوت (جلسة ${esc(m.live.d)}) — اتراجعت بإيدك`}
  $('ddot').className='dot '+cls;$('dtxt').textContent=lab;
  $('dsrc').innerHTML=src;
  $('dupd').textContent=(m.updated?'آخر تحديث للملف: '+fmtDT(m.updated):'وقت التحميل: '+fmtDT(m.loaded))+(m.asOf?' · آخر جلسة: '+m.asOf:'');
@@ -445,6 +456,48 @@ function dataStatus(){const m=META,age=m.updated?(Date.now()-m.updated)/864e5:nu
  $('foot').textContent=(m.src==='file'?'الأسعار أسعار إغلاق من '+m.source+' وممكن تكون متأخرة.':'الأسعار الحالية تجريبية للعرض.')+' تعليمي، مش توصية.';
  const wn=LIST.filter(s=>DB[s].warn.length).length,miss=[...new Set([...(m.failed||[]),...(m.dropped||[])])];
  $('about-data').textContent='مصدر البيانات: '+m.source+(m.asOf?' — آخر جلسة '+m.asOf:'')+(miss.length?' · مافيش بيانات النهارده لـ: '+miss.join('، '):'')+(wn?` · ${wn} سهم عليهم تحذير جودة بيانات`:'')}
+
+/* ===== أسعار من سكرين شوت (S.live) =====
+   S.live={d:'YYYY-MM-DD', at:ISO, rows:{SYM:{c,o,h,l,v}}} — بتتحط كشمعة الجلسة دي فوق stocks.json.
+   لو الملف فيه جلسة أحدث من d، الصورة بتتشال لوحدها. */
+function applyLive(){const L=S.live;META.live=null;if(!L||!L.rows||!/^\d{4}-\d{2}-\d{2}$/.test(L.d||''))return;
+ const fileNewer=Object.keys(HIST).some(s=>{const b=HIST[s];return b.length&&b[b.length-1].d>L.d});
+ if(fileNewer&&META.src==='file'){S.live=null;save();return}
+ let n=0;Object.entries(L.rows).forEach(([s,r])=>{const H=HIST[s];if(!DB[s]||!H||!H.length||!(+r.c>0))return;
+  const last=H[H.length-1],same=last.d===L.d,prev=same?H[H.length-2]:last;if(!prev)return;
+  const c=+r.c,o=+r.o>0?+r.o:(same?last.o:prev.c),hh=Math.max(+r.h>0?+r.h:0,c,o,same?last.h:0),ll=Math.min(+r.l>0?+r.l:Infinity,c,o,same?last.l:Infinity),v=+r.v>0?+r.v:(same?last.v:0);
+  const bar={d:L.d,o,h:hh,l:ll,c,v};if(same)H[H.length-1]=bar;else H.push(bar);
+  DB[s].p=c;DB[s].c=pc(c,prev.c);DB[s].d=L.d;n++});
+ if(n)META.live={n,d:L.d,at:L.at}}
+let LPEND=null;
+async function liveShot(files){if(!aiCfg().key){go('ai');$('aiset').open=true;$('aiprov').value='gemini';aiSetUI();$('aikey').focus();toast('فعّل Gemini المجاني الأول، وبعدين ارفع الصورة');return}
+ files=[...files].slice(0,4);if(!files.length)return;if(files.some(f=>f.size>4.5e6)){toast('صورة كبيرة — صغّرها لأقل من 4.5 ميجا');return}
+ go('tools');const st=$('lstat'),b1=$('lshot');b1.disabled=true;st.textContent=`✦ ${aiCfg().name} بيقرا ${files.length>1?files.length+' صور':'الصورة'}…`;$('lprev').innerHTML='';
+ const names=LIST.map(s=>s+'='+DB[s].n).join('، ');const got={};let date=null,um=[];
+ try{for(const f of files){const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+   const txt=await llm('انت بتستخرج أسعار أسهم البورصة المصرية من صورة شاشة أسعار. رد بـ JSON بس من غير أي كلام. ماتخمنش أي رقم مش ظاهر بوضوح.',[{role:'user',content:[{type:'image',source:{type:'base64',media_type:f.type||'image/png',data:b64}},{type:'text',text:`استخرج كل سهم ظاهر في الصورة وسعره. طابق كل سهم برمز من القائمة دي (بالرمز أو بالاسم العربي أو الإنجليزي): ${names}.\nرد بالشكل ده بالظبط: {"date":"YYYY-MM-DD أو null","items":[{"s":"COMI","c":124.5,"o":null,"h":125.1,"l":122.9,"v":3500000}],"unmatched":["اسم مش في القائمة"]}\nc = آخر سعر أو سعر الإغلاق (إجباري)، o = الفتح، h = أعلى سعر، l = أقل سعر، v = حجم التداول بعدد الأسهم (مش القيمة بالجنيه). أي حاجة مش ظاهرة حط null. date = تاريخ الشاشة لو مكتوب، غير كده null.`}]}],2000);
+   const j=JSON.parse((txt.match(/\{[\s\S]*\}/)||['{}'])[0]);if(!date&&/^\d{4}-\d{2}-\d{2}$/.test(String(j.date||'')))date=String(j.date);
+   (Array.isArray(j.items)?j.items:[]).forEach(x=>{const s=String(x.s||'').toUpperCase();const c=+x.c;if(!DB[s]||!(c>0)||!isFinite(c))return;const num=k=>{const v=+x[k];return v>0&&isFinite(v)?v:null};got[s]={s,c,o:num('o'),h:num('h'),l:num('l'),v:num('v')}});
+   um=um.concat((Array.isArray(j.unmatched)?j.unmatched:[]).map(String).slice(0,30))}
+ }catch(e){st.textContent='⚠ '+(e.message||'الرد مكانش مفهوم — جرّب تاني بصورة أوضح');b1.disabled=false;return}
+ b1.disabled=false;const items=Object.values(got);
+ if(!items.length){st.textContent='مقدرتش أطلع أسعار من الصورة. جرّب صورة أوضح لشاشة الأسعار، يكون باين فيها اسم السهم والسعر.';return}
+ LPEND={items,date:date&&date<=today()?date:today(),um:[...new Set(um)]};livePrev()}
+function livePrev(){const P=LPEND;if(!P){$('lprev').innerHTML='';return}
+ $('lstat').innerHTML=`<b class="upc">لقيت ${P.items.length} سهم.</b> راجع الأرقام وعدّل أي غلط قبل الحفظ. الصفوف اللي فرقها كبير عن آخر سعر متعلّم عليها بالأحمر ومش متعلّم عليها للحفظ.${P.um.length?`<br>مش موجودين في التطبيق: ${esc(P.um.join('، '))}`:''}`;
+ $('lprev').innerHTML=`<label class="lbl" for="ldate" style="margin-top:8px">تاريخ الجلسة</label><input class="in" id="ldate" type="date" value="${esc(P.date)}" max="${today()}" style="max-width:200px">
+ <div class="scroll"><table class="lv" style="width:100%;margin-top:8px"><thead><tr><th></th><th>السهم</th><th>آخر سعر عندك</th><th>السعر من الصورة</th><th>الفرق</th><th>أعلى/أقل/حجم</th></tr></thead><tbody>${P.items.map((x,i)=>{const old=DB[x.s].p,df=pc(x.c,old),bad=Math.abs(df)>20;if(x.ok==null)x.ok=!bad;
+  return `<tr class="${bad?'bad':''}"><td><input type="checkbox" data-li="${i}" ${x.ok?'checked':''} aria-label="احفظ ${esc(x.s)}"></td><td><b>${esc(x.s)}</b><br><span class="mut">${esc(DB[x.s].n)}</span></td><td class="num">${f2(old)}</td><td><input type="number" step="0.001" min="0" data-lc="${i}" value="${x.c}"></td><td class="num" style="color:${df>=0?'var(--green)':'var(--red)'}">${df>=0?'+':''}${df.toFixed(1)}%${bad?'<br><span class="x">فرق كبير — راجعه</span>':''}</td><td class="num mut" style="font-size:12px">${x.h?f2(x.h):'—'} / ${x.l?f2(x.l):'—'}<br>${x.v?Math.round(x.v).toLocaleString('en-US'):'—'}</td></tr>`}).join('')}</tbody></table></div>
+ <div class="row" style="margin-top:10px"><button class="btn g" id="lsave">احفظ الأسعار المتعلّم عليها</button><button class="btn s" id="lcancel">إلغاء</button></div>`;
+ $('lprev').querySelectorAll('[data-li]').forEach(el=>el.onchange=()=>{P.items[+el.dataset.li].ok=el.checked});
+ $('lprev').querySelectorAll('[data-lc]').forEach(el=>el.onchange=()=>{const v=+el.value;if(v>0){P.items[+el.dataset.lc].c=v;livePrev()}});
+ $('ldate').onchange=e=>{if(/^\d{4}-\d{2}-\d{2}$/.test(e.target.value))P.date=e.target.value};
+ $('lcancel').onclick=()=>{LPEND=null;$('lstat').textContent='';livePrev()};
+ $('lsave').onclick=async()=>{const sel=P.items.filter(x=>x.ok&&x.c>0);if(!sel.length){toast('معلّمتش على أي سهم');return}
+  const asOfFile=META.asOf||'';if(asOfFile&&P.date<asOfFile){toast('التاريخ ده أقدم من آخر جلسة في ملف الأسعار');return}
+  const L=S.live&&S.live.d===P.date?S.live:{d:P.date,at:'',rows:{}};sel.forEach(x=>{L.rows[x.s]={c:x.c,o:x.o,h:x.h,l:x.l,v:x.v}});L.at=new Date().toISOString();S.live=L;save();
+  LPEND=null;$('lstat').textContent='';livePrev();await loadData();checkAlerts(true);liveUI();toast(`اتحفظت أسعار ${sel.length} سهم`)}}
+function liveUI(){const L=S.live;$('lclear').hidden=!L;if(!LPEND)$('lstat').innerHTML=L&&META.live?`آخر تحديث من صورة: ${META.live.n} سهم، جلسة ${esc(L.d)}، الساعة ${new Date(L.at).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'})}.`:''}
 
 /* ===== التحليل ===== */
 const sma=(a,n,i)=>{if(i<n-1)return null;let t=0;for(let j=i-n+1;j<=i;j++)t+=a[j].c;return t/n};
@@ -826,6 +879,8 @@ RENDER.ai=function(){aiMode();const lv=aiRaw().lvl||'mid';$('ailvl').querySelect
  $('aisug').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>ask(b.dataset.q));chatRender()};
 $('aisend').onclick=()=>ask($('aiq').value);
 $('aiq').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask($('aiq').value)}});
+$('lshot').onclick=$('lshot2').onclick=()=>{if(!aiCfg().key){liveShot([]);return}$('limg').click()};$('limg').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)liveShot(f)};
+$('lclear').onclick=async()=>{S.live=null;save();await loadData();checkAlerts(true);liveUI();rerender();toast('اتمسحت أسعار الصور ورجعنا لملف الأسعار')};
 $('aishot').onclick=()=>$('aiimg').click();$('aiimg').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f){go('ai');importShot(f)}};
 $('pshot').onclick=()=>{if(!aiCfg().key){go('ai');$('aiset').open=true;$('aiprov').value='gemini';aiSetUI();$('aikey').focus();toast('فعّل Gemini المجاني الأول، وبعدين ارفع الصورة');return}$('aiimg').click()};
 $('aiclear').onclick=()=>{CH=[];chSave();chatRender()};
@@ -1076,7 +1131,7 @@ $('tsym').addEventListener('change',()=>{const s=findSym($('tsym').value);if(!s)
 function acalc(){const q1=+$('aq1').value,p1=+$('ap1').value,q2=+$('aq2').value,p2=+$('ap2').value;if(!(q1>0&&p1>0&&q2>0&&p2>0)){$('aout').innerHTML='<span class="mut">اكتب الأرقام الأربعة.</span>';return}
  const avg=(q1*p1+q2*p2)/(q1+q2);$('aout').innerHTML=`المتوسط الجديد <b class="num" style="color:var(--gold2)">${f2(avg)}</b> لـ ${f0(q1+q2)} سهم · إجمالي التكلفة <span class="num">${f0(q1*p1+q2*p2)}</span> ج`}
 ['aq1','ap1','aq2','ap2'].forEach(id=>$(id).oninput=acalc);
-RENDER.tools=function(){$('tcap').value=S.cap||'';$('trisk').value=S.risk||'';tcalc();acalc();wcalc();gcalc()};
+RENDER.tools=function(){liveUI();$('tcap').value=S.cap||'';$('trisk').value=S.risk||'';tcalc();acalc();wcalc();gcalc()};
 const backup=()=>JSON.stringify(Object.assign({app:'bosla',v:2,exported:new Date().toISOString()},S),null,1);
 function restore(txt){try{const o=JSON.parse(txt);if(typeof o!=='object'||!o||Array.isArray(o))throw 0;delete o.app;delete o.v;delete o.exported;loadS(o);save();checkAlerts(false);rerender();toast('اتسترجعت البيانات')}catch(e){toast('النسخة دي مش صالحة')}}
 $('bdl').onclick=()=>{try{const b=new Blob([backup()],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='bosla-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('اتحمّلت النسخة')}catch(e){$('bk').value=backup();$('bk').closest('details').open=true;toast('التحميل مش متاح هنا — انسخ النص')}};
