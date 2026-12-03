@@ -2,9 +2,10 @@ name: تحديث أسعار البورصة المصرية
 
 on:
   schedule:
-    # 13:20 UTC من الأحد للخميس = بعد إغلاق الجلسة (2:30 م القاهرة) بحوالي ساعة إلا ربع شتاءً
-    # ملحوظة: GitHub ممكن يأخر الجدولة شوية في أوقات الزحمة
-    - cron: "20 13 * * 0-4"
+    # كل نص ساعة أثناء الجلسة (10:00 ص – 2:30 م القاهرة، صيف وشتا) من الأحد للخميس
+    - cron: "*/30 7-12 * * 0-4"
+    # بعد الإغلاق، وكام مرة احتياطي لأن GitHub ساعات بيأخر أو بيلغي التشغيل المجدول
+    - cron: "45 12,13,15,18 * * 0-4"
   workflow_dispatch: {}   # زرار «Run workflow» للتشغيل اليدوي من تبويب Actions
 
 permissions:
@@ -36,6 +37,14 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          # منعملش commit لو الأسعار نفسها ماتغيرتش (وقت التحديث بس اتغير)
+          if git show HEAD:stocks.json > /tmp/old.json 2>/dev/null && python - <<'PY'
+          import json, sys
+          a, b = json.load(open("/tmp/old.json", encoding="utf-8")), json.load(open("stocks.json", encoding="utf-8"))
+          a.pop("updated", None); b.pop("updated", None)
+          sys.exit(0 if a == b else 1)
+          PY
+          then git checkout -- stocks.json; fi
           git add stocks.json
           if git diff --cached --quiet; then
             echo "مفيش تغيير في الأسعار"

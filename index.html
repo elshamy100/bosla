@@ -283,7 +283,7 @@ nav.bn button.on{color:var(--gold);background:#1d2742}
       <textarea class="in" id="bk" rows="4" style="direction:ltr;font-size:12px;margin-top:8px"></textarea>
       <div class="row" style="margin-top:8px"><button class="btn" id="bexp">اعرض النسخة</button><button class="btn" id="bcopy">انسخ</button><button class="btn g" id="bimp">استرجع من النص</button></div></details></div>
     <div class="card"><h3>تثبيت التطبيق</h3><p class="mut" id="insthelp">تقدر تثبّت بوصلة المتداول كتطبيق على الموبايل أو الكمبيوتر ويفتح من غير شريط المتصفح. على آيفون: زرار المشاركة ← «إضافة إلى الشاشة الرئيسية».</p><button class="btn g w" id="install2" hidden>ثبّت التطبيق ⤓</button></div>
-    <div class="card"><h3>عن التطبيق</h3><p class="mut" style="margin:0">بوصلة المتداول — نسخة 2.5. أداة تعليمية لقراءة شارتات البورصة المصرية بشكل مبسط. كل الأرقام والخطط حسابات آلية للتعلم، مش توصية، والقرار ومسؤوليته عليك.</p><p class="mut" id="about-data" style="margin:6px 0 0"></p></div>
+    <div class="card"><h3>عن التطبيق</h3><p class="mut" style="margin:0">بوصلة المتداول — نسخة 2.6. أداة تعليمية لقراءة شارتات البورصة المصرية بشكل مبسط. كل الأرقام والخطط حسابات آلية للتعلم، مش توصية، والقرار ومسؤوليته عليك.</p><p class="mut" id="about-data" style="margin:6px 0 0"></p></div>
   </section>
 
   <!-- COMPARE -->
@@ -432,7 +432,7 @@ async function loadData(){DB={};HIST={};A={};IDX=null;ROWS=null;
    let v=100;const B=[{d:dates[0],c:v}];for(let i=1;i<dates.length;i++){const r=S2.map(s=>mp[s][dates[i]]&&mp[s][dates[i-1]]?mp[s][dates[i]]/mp[s][dates[i-1]]-1:null).filter(x=>x!=null);v*=1+(r.length?avg(r):0);B.push({d:dates[i],c:v})}
    const L=B.length-1,W=B.slice(-30),mx=Math.max(...W.map(x=>x.c)),mn=Math.min(...W.map(x=>x.c));
    IDX={c:B[L].c,d:B[L].d,ch1:pc(B[L].c,B[L-1].c),ch20:pc(B[L].c,B[Math.max(0,L-20)].c),syn:true,spark:`<svg class="spark" style="height:40px;margin:0" viewBox="0 0 100 40" preserveAspectRatio="none"><polyline points="${W.map((x,i)=>`${(i/(W.length-1)*100).toFixed(1)},${(3+(mx-x.c)/((mx-mn)||1)*34).toFixed(1)}`).join(' ')}" fill="none" stroke="${B[L].c>=W[0].c?'#22c55e':'#ef4444'}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}}}
-  META={src:j.sample?'sample':'file',updated:j.updated?new Date(j.updated):null,asOf:String(j.asOf||asOf),source:String(j.source||'stocks.json'),loaded:new Date(),failed:Array.isArray(j.failed)?j.failed.map(String):[],dropped:Array.isArray(j.dropped)?j.dropped.map(String):[]};
+  META={src:j.sample?'sample':'file',updated:j.updated?new Date(j.updated):null,asOf:String(j.asOf||asOf),source:String(j.source||'stocks.json'),loaded:new Date(),failed:Array.isArray(j.failed)?j.failed.map(String):[],dropped:Array.isArray(j.dropped)?j.dropped.map(String):[],intraday:Array.isArray(j.intraday)?j.intraday.map(String):[]};
  }catch(e){
   STOCKS.forEach(([s,n,p,c])=>{DB[s]={s,n,p,c,d:'',warn:[],sec:''};HIST[s]=synth(s,p)});
   META={src:'demo',updated:null,asOf:'',source:'بيانات مدمجة احتياطية',loaded:new Date(),err:String(e.message||e)};
@@ -448,6 +448,7 @@ function dataStatus(){const m=META,age=m.updated?(Date.now()-m.updated)/864e5:nu
  if(m.src==='file'){const stale=age!=null&&age>4;cls=stale?'warn':'on';lab=m.updated?'تحديث '+shortDT(m.updated):'بيانات حية';src=`<i class="dot ${cls}" style="display:inline-block"></i> بيانات من stocks.json (${esc(m.source)})${stale?' — قديمة شوية، اتأكد إن التحديث اليومي شغال':''}`}
  else if(m.src==='sample'){cls='warn';lab='تجريبي '+(m.updated?shortDT(m.updated):'');src='<i class="dot warn" style="display:inline-block"></i> stocks.json الحالي نموذج تجريبي — شغّل سكريبت التحديث عشان تجيب أسعار حقيقية'}
  else{cls='';lab='احتياطي '+shortDT(m.loaded);src=`<i class="dot" style="display:inline-block"></i> مقدرناش نقرا stocks.json (${esc(m.err||'')}) — شغالين على البيانات المدمجة التجريبية`}
+ if(m.src==='file'&&m.intraday&&m.intraday.length&&m.asOf===today()){src+=`<br><i class="dot on" style="display:inline-block"></i> ${m.intraday.length} سهم سعرهم من جلسة النهارده (متأخر حوالي ربع ساعة عن البورصة)`}
  if(m.live){cls='on';lab='صورة '+shortDT(new Date(m.live.at));src+=`<br><i class="dot on" style="display:inline-block"></i> أسعار ${m.live.n} سهم من سكرين شوت (جلسة ${esc(m.live.d)}) — اتراجعت بإيدك`}
  $('ddot').className='dot '+cls;$('dtxt').textContent=lab;
  $('dsrc').innerHTML=src;
@@ -461,7 +462,7 @@ function dataStatus(){const m=META,age=m.updated?(Date.now()-m.updated)/864e5:nu
    S.live={d:'YYYY-MM-DD', at:ISO, rows:{SYM:{c,o,h,l,v}}} — بتتحط كشمعة الجلسة دي فوق stocks.json.
    لو الملف فيه جلسة أحدث من d، الصورة بتتشال لوحدها. */
 function applyLive(){const L=S.live;META.live=null;if(!L||!L.rows||!/^\d{4}-\d{2}-\d{2}$/.test(L.d||''))return;
- const fileNewer=Object.keys(HIST).some(s=>{const b=HIST[s];return b.length&&b[b.length-1].d>L.d});
+ const fileNewer=Object.keys(HIST).some(s=>{const b=HIST[s];return b.length&&b[b.length-1].d>L.d})||(META.updated&&L.at&&META.updated>new Date(L.at)&&Object.keys(L.rows).every(s=>HIST[s]&&HIST[s].length&&HIST[s][HIST[s].length-1].d===L.d));
  if(fileNewer&&META.src==='file'){S.live=null;save();return}
  let n=0;Object.entries(L.rows).forEach(([s,r])=>{const H=HIST[s];if(!DB[s]||!H||!H.length||!(+r.c>0))return;
   const last=H[H.length-1],same=last.d===L.d,prev=same?H[H.length-2]:last;if(!prev)return;
@@ -617,7 +618,7 @@ function draw(cv,s,opt={}){const a=an(s),b=hist(s).slice(-(opt.n||90)),dpr=devic
 /* ===== السوق ===== */
 function market(){const n=new Date(new Date().toLocaleString('en-US',{timeZone:'Africa/Cairo'})),d=n.getDay(),m=n.getHours()*60+n.getMinutes(),open=d>=0&&d<=4&&m>=600&&m<870;
  $('mdot').className='dot'+(open?' on':'');$('mtxt').textContent=open?'السوق مفتوح':'السوق مقفول';
- $('ntxt').textContent=open?'الجلسة شغالة دلوقتي — الأسعار في التطبيق أسعار آخر تحديث، مش لحظية. خليك ملتزم بخطتك.':'مفيش جلسة دلوقتي. الأرقام دي من آخر إغلاق، والخطط محسوبة عليه.';
+ $('ntxt').textContent=open?'الجلسة شغالة دلوقتي — الأسعار بتتحدث كل نص ساعة تقريبًا ومتأخرة عن البورصة، مش لحظية. خليك ملتزم بخطتك.':'مفيش جلسة دلوقتي. الأرقام دي من آخر إغلاق، والخطط محسوبة عليه.';
  $('sess').innerHTML=`مواعيد الجلسة: الأحد للخميس من ١٠:٠٠ ص لـ ٢:٣٠ م بتوقيت القاهرة<br>${open?'الجلسة مفتوحة الآن':'الجلسة مقفولة الآن'} · ${n.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}`}
 
 /* ===== التنقل ===== */
@@ -1233,6 +1234,7 @@ try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigat
  await loadData();ready=true;$('boot').remove();checkAlerts(true);focusUI();coolUI();
  addEventListener('hashchange',()=>go(location.hash.slice(1)));
  go(location.hash.slice(1)||(S.skip?'chart':'home'));
+ setInterval(async()=>{if(document.visibilityState!=='visible'||!META.loaded)return;const n=new Date(new Date().toLocaleString('en-US',{timeZone:'Africa/Cairo'})),m=n.getHours()*60+n.getMinutes();if(n.getDay()<=4&&m>=600&&m<=900&&Date.now()-META.loaded>10*60e3){await loadData();checkAlerts(true);rerender()}},60e3);
  document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&META.loaded&&Date.now()-META.loaded>30*60e3){await loadData();checkAlerts(true);rerender()}});
 })();
 }

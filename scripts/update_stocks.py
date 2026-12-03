@@ -75,6 +75,28 @@ def download(ticker: str, bars: int, period: str = "2y"):
     return out, fixed
 
 
+def intraday_bar(ticker: str, day: str):
+    """شمعة جلسة النهارده من بيانات الدقايق (Yahoo بيتأخر في إضافة الشمعة اليومية للبورصة المصرية).
+    بترجع [تاريخ، فتح، أعلى، أقل، آخر سعر، حجم] أو None لو مفيش تداول النهارده لسه."""
+    for iv in ("5m", "15m"):
+        try:
+            df = yf.Ticker(ticker).history(period="1d", interval=iv, auto_adjust=False, actions=False)
+        except Exception:  # noqa: BLE001
+            continue
+        if df is None or df.empty:
+            continue
+        df = df.dropna(subset=["Open", "High", "Low", "Close"])
+        idx = df.index.tz_convert(CAIRO) if df.index.tz is not None else df.index.tz_localize("UTC").tz_convert(CAIRO)
+        df = df[[d.strftime("%Y-%m-%d") == day for d in idx]]
+        df = df[(df["Close"] > 0) & (df["Open"] > 0)]
+        if df.empty:
+            continue
+        vol = int(df["Volume"].fillna(0).sum()) if "Volume" in df else 0
+        o, c = rnd(df["Open"].iloc[0]), rnd(df["Close"].iloc[-1])
+        return [day, o, max(rnd(df["High"].max()), o, c), min(rnd(df["Low"].min()), o, c), c, vol]
+    return None
+
+
 def search_tickers(query: str) -> list[str]:
     """بحث في Yahoo عن رموز البورصة المصرية (.CA) بالاسم الإنجليزي."""
     try:
@@ -178,12 +200,21 @@ def main() -> int:
         except Exception:  # noqa: BLE001
             old = {}
 
-    stocks, failed, dropped, fixed_total = [], [], [], 0
+    now = datetime.now(CAIRO)
+    today = now.strftime("%Y-%m-%d")
+    # الأحد=6 في Python، والخميس=3: أيام التداول الأحد للخميس، وبعد فتح الجلسة 10:00
+    trading_day = now.weekday() in (6, 0, 1, 2, 3) and now.hour * 60 + now.minute >= 600
+    stocks, failed, dropped, fixed_total, live = [], [], [], 0, []
     for item in symbols:
         s, n = item["s"].upper(), item.get("n", item["s"])
         try:
             ticker, bars, fixed = fetch_one(item, args.bars)
             fixed_total += fixed
+            if trading_day and bars[-1][0] < today:
+                bar = intraday_bar(ticker, today)
+                if bar and bar[0] > bars[-1][0]:
+                    bars = bars[1:] + [bar]
+                    live.append(s)
             stocks.append({"s": s, "n": n, "sec": item.get("sec", ""), "y": ticker, "bars": bars})
             alt = f" عن طريق {ticker}" if ticker != f"{s}.CA" else ""
             print(f"✓ {s}: {len(bars)} جلسة، آخر إغلاق {bars[-1][4]} ({bars[-1][0]}){alt}")
@@ -235,6 +266,7 @@ def main() -> int:
         "sample": False,
         "failed": failed,
         "dropped": dropped,
+        "intraday": live,
         "stocks": stocks,
     }
     if index:
@@ -247,6 +279,7 @@ def main() -> int:
              f"- فشل: {', '.join(failed) or 'مفيش'}",
              f"- اتشال من الملف: {', '.join(dropped) or 'مفيش'}",
              f"- شموع اتصلحت (أعلى/أقل مش شاملين الفتح أو الإغلاق): {fixed_total}",
+             f"- أسهم سعرها من جلسة النهارده (بيانات الدقايق): {len(live)}",
              f"- مؤشر EGX30: {('اتحمّل عن طريق ' + index['y']) if index else 'مش متاح'}",
              f"- أسهم عليها تحذيرات: {len(warned)}"]
     for s, w in warned.items():
